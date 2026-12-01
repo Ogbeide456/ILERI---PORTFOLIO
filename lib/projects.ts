@@ -96,50 +96,83 @@ export const projects: Project[] = [
     sourceCode:
       'https://github.com/Ogbeide456/EMOTION-DETECTOR-OGBEIDE-SAMUEL-22CD032172',
   },
-  
-{
-  slug: 'breast-cancer-predictor',
-  title: 'Breast Cancer Prediction System Web App',
-  description:
-    'An interactive Streamlit machine learning application that classifies breast tumors as Benign or Malignant using five mean tumor measurements and Logistic Regression.',
 
-  image: '/Breast_cancer.png',
+  {
+    slug: 'breast-cancer-predictor',
+    title: 'Breast Cancer Prediction System Web App',
+    description:
+      'An interactive Streamlit machine learning application that classifies breast tumors as Benign or Malignant using five mean tumor measurements and Logistic Regression.',
 
-  summary:
-    'The Breast Cancer Prediction System uses Logistic Regression trained on Scikit-learn’s Wisconsin Breast Cancer dataset to classify tumors as Benign or Malignant. Users can enter five tumor measurements: mean radius, mean perimeter, mean area, mean smoothness, and mean concavity. The application displays the predicted classification alongside the model’s estimated probabilities for both classes.',
+    image: '/Breast_cancer.png',
 
-  problem:
-    'Distinguishing benign from malignant breast tumors is an important part of breast cancer assessment. This project demonstrates how machine learning can use measurements extracted from tumor samples to support educational exploration of tumor classification. It provides an interactive interface for entering tumor measurements and viewing a model-generated prediction, while emphasizing that the output is not a substitute for professional medical diagnosis.',
+    summary:
+      'The Breast Cancer Prediction System uses Logistic Regression trained on Scikit-learn’s Wisconsin Breast Cancer dataset to classify tumors as Benign or Malignant. Users can enter five tumor measurements: mean radius, mean perimeter, mean area, mean smoothness, and mean concavity. The application displays the predicted classification alongside the model’s estimated probabilities for both classes.',
 
-  built:
-    'I developed a Streamlit-based breast cancer prediction application using Python and Scikit-learn. I trained a Logistic Regression classifier on the Wisconsin Breast Cancer dataset, selected five mean tumor features, and integrated StandardScaler into a preprocessing and classification pipeline. I evaluated the model using accuracy, precision, recall, F1-score, and a classification report, then saved the trained pipeline with Joblib for reuse. The web interface accepts tumor measurements, predicts whether the sample is Benign or Malignant, and displays the estimated probabilities for both classes.',
+    problem:
+      'Distinguishing benign from malignant breast tumors is an important part of breast cancer assessment. This project demonstrates how machine learning can use measurements extracted from tumor samples to support educational exploration of tumor classification. It provides an interactive interface for entering tumor measurements and viewing a model-generated prediction, while emphasizing that the output is not a substitute for professional medical diagnosis.',
 
-  lessons: [
-    'Feature selection allows a machine learning model to focus on specific tumor measurements, but using only five features may limit its predictive performance compared with a model trained on a broader set of diagnostic measurements.',
-    'Integrating StandardScaler and Logistic Regression into a single pipeline ensures that input features receive the same preprocessing during training and prediction.',
-    'Evaluating a classification model with precision, recall, F1-score, and accuracy provides a more informative assessment than accuracy alone, particularly for medical classification tasks.',
-    'Displaying class probabilities alongside predictions helps communicate model uncertainty, but these probabilities should not be interpreted as a patient’s clinical probability of having cancer without appropriate validation and calibration.',
-    'Saving the trained pipeline with Joblib makes it possible to reuse the model in the deployed application without retraining it every time the app runs.',
-  ],
+    built:
+      'I developed a Streamlit-based breast cancer prediction application using Python and Scikit-learn. I trained a Logistic Regression classifier on the Wisconsin Breast Cancer dataset, selected five mean tumor features, and integrated StandardScaler into a preprocessing and classification pipeline. I evaluated the model using accuracy, precision, recall, F1-score, and a classification report, then saved the trained pipeline with Joblib for reuse. The web interface accepts tumor measurements, predicts whether the sample is Benign or Malignant, and displays the estimated probabilities for both classes.',
 
-  tags: [
-    'Python',
-    'Streamlit',
-    'Machine Learning',
-    'Scikit-Learn',
-    'Logistic Regression',
-    'NumPy',
-    'Pandas',
-    'Joblib',
-    'Data Preprocessing',
-    'Classification',
-  ],
+    lessons: [
+      'Feature selection allows a machine learning model to focus on specific tumor measurements, but using only five features may limit its predictive performance compared with a model trained on a broader set of diagnostic measurements.',
+      'Integrating StandardScaler and Logistic Regression into a single pipeline ensures that input features receive the same preprocessing during training and prediction.',
+      'Evaluating a classification model with precision, recall, F1-score, and accuracy provides a more informative assessment than accuracy alone, particularly for medical classification tasks.',
+      'Displaying class probabilities alongside predictions helps communicate model uncertainty, but these probabilities should not be interpreted as a patient’s clinical probability of having cancer without appropriate validation and calibration.',
+      'Saving the trained pipeline with Joblib makes it possible to reuse the model in the deployed application without retraining it every time the app runs.',
+    ],
 
-  link:
-    'https://breastcancerprojectogbeidesamuel22cd032172-qilve9xa56n8epdne9f.streamlit.app/',
+    tags: [
+      'Python',
+      'Streamlit',
+      'Machine Learning',
+      'Scikit-Learn',
+      'Logistic Regression',
+      'NumPy',
+      'Pandas',
+      'Joblib',
+      'Data Preprocessing',
+      'Classification',
+    ],
 
-  sourceCode:
-    'https://github.com/Ogbeide456/BreastCancer_Project_OgbeideSamuel_22CD032172',
-}
+    link:
+      'https://breastcancerprojectogbeidesamuel22cd032172-qilve9xa56n8epdne9f.streamlit.app/',
 
+    sourceCode:
+      'https://github.com/Ogbeide456/BreastCancer_Project_OgbeideSamuel_22CD032172',
+  },
+  {
+    slug: 'leonida-gta',
+    title: 'Leonida GTA',
+    description:
+      'An unofficial, highly responsive Grand Theft Auto VI fan web application featuring interactive character profiles, trailer showcases, soundtrack playback, and a character-match quiz.',
+    image: '/leonida-gta.jpg',
+    summary:
+      'Leonida GTA is an unofficial, responsive Grand Theft Auto VI fan platform that delivers an immersive exploration of the fictional state of Leonida and Vice City. The web application brings together official YouTube trailer showcases, an interactive character rail with trait profiles, a Spotify-powered soundtrack experience with preview playback, and an eight-question character-match quiz. The quiz normalizes user scores across six personality traits, compares them against character profiles, generates downloadable result cards, and saves quiz history locally in the browser.',
+    problem:
+      'Grand Theft Auto VI fans looking to explore the setting, lore, characters, trailers, and soundtrack often encounter fragmented sources across the web. This project unifies those multimedia experiences into a single, cohesive, high-performance web application. It addresses the technical challenge of building a rich client-side experience with seamless offline resilience—providing CSS fallbacks when external Rockstar media endpoints fail, maintaining Spotify playback even without API keys, and persisting quiz history locally without requiring user accounts or external databases.',
+    built:
+      'I built a full-stack web application leveraging a React, TypeScript, and Vite single-page application on the frontend paired with an Express service on the backend. The interface is styled with Tailwind CSS, animated using GSAP and ScrollTrigger, and utilizes Lucide React icons. I engineered an 8-question quiz engine that normalizes responses across six core traits (Loyalty, Ambition, Risk, Charm, Caution, Hustle) to determine personality matches and runner-ups, with PNG card export via html-to-image and local history storage. On the backend, I built Express endpoints to interface with the Spotify Web API using OAuth client-credentials token caching for track previews, while integrating Vercel Speed Insights and Vitest test suites.',
+    lessons: [
+      'Designing for graceful degradation ensures a robust user experience: character cards maintain local CSS gradient fallbacks when third-party CDN images fail, and soundtrack playback remains accessible via iframe embeds even when Spotify API credentials or preview clips are unavailable.',
+      'Client-side privacy and persistence can be effectively achieved using browser localStorage, but robust schema validation and error-handling are essential so corrupted or outdated entries do not crash the application.',
+      'Normalizing multi-dimensional trait weights (scoring across six distinct attributes) allows for nuanced character similarity matching and dynamic runner-up calculations entirely on the client side.',
+      'Securing third-party credentials on an Express proxy service with in-memory OAuth token caching prevents sensitive credential leaks and minimizes external API rate-limiting.',
+      'Designing media-heavy interfaces requires careful attention to browser autoplay policies, providing clear fallback controls when audible autoplay is blocked by the browser.',
+    ],
+    tags: [
+      'React',
+      'TypeScript',
+      'Vite',
+      'Express',
+      'Tailwind CSS',
+      'GSAP',
+      'Spotify Web API',
+      'Node.js',
+      'REST API',
+      'Vitest',
+    ],
+    link: 'https://leonida-gta.vercel.app/',
+    sourceCode: 'https://github.com/Ogbeide456/LEONIDA---GTA',
+  }
 ];
