@@ -9,7 +9,7 @@ export interface Project {
   lessons: string[];
   tags: string[];
   link: string;
-  sourceCode: string;
+  sourceCode?: string;
 }
 
 export const projects: Project[] = [
@@ -174,5 +174,34 @@ export const projects: Project[] = [
     ],
     link: 'https://leonida-gta.vercel.app/',
     sourceCode: 'https://github.com/Ogbeide456/LEONIDA---GTA',
-  }
+  },
+  {
+    slug: 'budgetizerr',
+    title: 'Budgetizerr',
+    description:
+      'A monthly budgeting app for tracking income, expenses, category limits, and spending pace, with a built-in money coach.',
+    image: '/budgetizerr-cover.png',
+    summary:
+      'Budgetizerr keeps one month of money in a single dashboard. It tracks income sources and expenses, shows what remains to spend, and compares category spending with set limits. Monthly spending charts and a day-by-day and week-by-week plan help users see how their remaining balance can last through the month.',
+    problem:
+      'It is difficult to make day-to-day spending decisions when income, purchases, and category budgets are scattered. Budgetizerr brings those numbers together so people can see what has come in, what has gone out, and what is left for the rest of the month.',
+    built:
+      'I created a monthly budgeting experience with a month selector, income entries with optional notes, and expense entries with categories, dates, notes, and optional receipt photos. Users can set category limits, show or hide categories, review category totals and spending pace, and see suggested daily and weekly amounts for the rest of the month. A separate money-coach experience offers practical budgeting guidance through chat, suggested questions, voice input, and read-aloud answers.',
+    lessons: [
+      'Showing income and spending together makes a running monthly balance easier to understand and act on.',
+      'Category limits, spending charts, and remaining-month estimates give users different ways to spot where their money is going.',
+      'Budgeting guidance should be practical and clearly positioned as general information rather than licensed financial advice.',
+    ],
+    tags: [
+      'Monthly Budgeting',
+      'Income Tracking',
+      'Expense Tracking',
+      'Category Limits',
+      'Spending Insights',
+      'Receipt Uploads',
+      'Money Coach',
+      'Nigerian Naira',
+    ],
+    link: 'https://budgetizerr.trypallo.com/',
+  },
 ];

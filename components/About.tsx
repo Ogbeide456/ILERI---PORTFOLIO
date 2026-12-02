@@ -161,6 +161,24 @@ export const icons = {
       <path d="M21.7 10.7L13.3 2.3a1.8 1.8 0 0 0-2.6 0L8.4 4.6l3.3 3.3a2.2 2.2 0 0 1 2.8 2.8l3.2 3.2a2.2 2.2 0 1 1-1.3 1.3L13.2 12a2.2 2.2 0 0 1-2.4-.5L7.4 14.8a2.2 2.2 0 1 1-1.3-1.3l3.3-3.3a2.2 2.2 0 0 1 .5-2.4L2.3 10.7a1.8 1.8 0 0 0 0 2.6l8.4 8.4a1.8 1.8 0 0 0 2.6 0l8.4-8.4a1.8 1.8 0 0 0 0-2.6z" fill="#F05032" />
     </svg>
   ),
+  docker: (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <g fill="#2496ED">
+        <rect x="3" y="9" width="3" height="2.5" />
+        <rect x="6.5" y="9" width="3" height="2.5" />
+        <rect x="10" y="9" width="3" height="2.5" />
+        <rect x="6.5" y="6" width="3" height="2.5" />
+        <rect x="10" y="6" width="3" height="2.5" />
+        <rect x="10" y="3" width="3" height="2.5" />
+        <path d="M1.5 12.5h11.8c2.3 0 3.7-.7 4.7-2.1 1.1.1 2 .7 2.5 1.5-.6.7-1.4 1.1-2.5 1.2-.3 2.5-2.5 5.3-6.8 5.3H7.7c-3.5 0-5.7-2-6.2-5.9Z" />
+      </g>
+    </svg>
+  ),
+  supabase: (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path d="M13.5 1.8c.4-.5 1.2-.2 1.2.5v8h7.1c.7 0 1 .8.6 1.3L9.1 22.2c-.4.5-1.2.2-1.2-.5v-8H.8c-.7 0-1-.8-.6-1.3L13.5 1.8Z" fill="#3ECF8E" />
+    </svg>
+  ),
   excel: (
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
       <rect width="24" height="24" rx="4" fill="#107C41" />
@@ -231,13 +249,13 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     ],
   },
   {
-    title: 'Programmming',
+    title: 'Programming',
     skills: [
       { name: 'Python', years: '3+ years', level: 'Advanced', percentage: 75, icon: icons.python },
-      { name: 'C++', years: '', level: 'Intermediate', percentage: 65, icon: icons.cpp },
-      { name: 'C#', years: '', level: 'Intermediate', percentage: 50, icon: icons.csharp },
-      { name: 'Java', years: '', level: 'Intermediate', percentage: 65, icon: icons.java },
-      { name: 'Visual Basic', years: '', level: 'Intermediate', percentage: 75, icon: icons.visualBasic },
+      { name: 'C++', years: '3+ years', level: 'Intermediate', percentage: 65, icon: icons.cpp },
+      { name: 'C#', years: '3+ years', level: 'Intermediate', percentage: 50, icon: icons.csharp },
+      { name: 'Java', years: '3+ years', level: 'Intermediate', percentage: 65, icon: icons.java },
+      { name: 'Visual Basic', years: '3+ years', level: 'Intermediate', percentage: 75, icon: icons.visualBasic },
       { name: 'JavaScript', years: '4+ years', level: 'Expert', percentage: 88, icon: icons.js },
     ],
   },
@@ -245,6 +263,8 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     title: 'Tools & Others',
     skills: [
       { name: 'Git & GitHub', years: '3+ years', level: 'Expert', percentage: 92, icon: icons.git },
+      { name: 'Docker', years: '', level: 'Beginner', percentage: 25, icon: icons.docker },
+      { name: 'Supabase', years: '', level: 'Beginner', percentage: 34, icon: icons.supabase },
       { name: 'Postman', years: '1+ year', level: 'Advanced', percentage: 77, icon: icons.postman },
       { name: 'Photoshop', years: '2+ years', level: 'Advanced', percentage: 80, icon: icons.photoshop },
       { name: 'Canva', years: '2+ years', level: 'Advanced', percentage: 90, icon: icons.canva },
@@ -255,6 +275,13 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     ],
   },
 ];
+
+const skillProgressTargets = SKILL_CATEGORIES.flatMap((category) =>
+  category.skills.map((skill) => ({
+    key: `${category.title}:${skill.name}`,
+    percentage: skill.percentage,
+  }))
+);
 
 /* ─────────────────────────────────────────────────────────────────────────────
    EXPERIENCE DATA (TIMELINE LAYOUT)
@@ -373,6 +400,8 @@ export const CERTIFICATIONS_DATA: CertItem[] = [
 export default function About() {
   const [activeTab, setActiveTab] = useState<TabId>('skills');
   const tabsContainerRef = useRef<HTMLDivElement>(null);
+  const skillsContainerRef = useRef<HTMLDivElement>(null);
+  const [skillPercentages, setSkillPercentages] = useState<Record<string, number>>({});
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
@@ -428,6 +457,96 @@ export default function About() {
       document.getElementById('more')?.scrollIntoView();
     }
     checkScroll();
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab !== 'skills') {
+      setSkillPercentages({});
+      return;
+    }
+
+    const section = skillsContainerRef.current;
+    if (!section) return;
+
+    let animationFrame: number | null = null;
+    let startTime: number | null = null;
+    let isInView = false;
+
+    const resetProgress = () => {
+      if (animationFrame !== null) {
+        window.cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+      }
+      startTime = null;
+      setSkillPercentages({});
+    };
+
+    const getProgressValues = (progress: number) => {
+      const values: Record<string, number> = {};
+      skillProgressTargets.forEach(({ key, percentage }) => {
+        values[key] = Math.round(percentage * progress);
+      });
+      return values;
+    };
+
+    const animateProgress = () => {
+      resetProgress();
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setSkillPercentages(getProgressValues(1));
+        return;
+      }
+
+      const update = (timestamp: number) => {
+        if (startTime === null) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / 1000, 1);
+        const easedProgress = 1 - Math.pow(1 - progress, 3);
+        setSkillPercentages(getProgressValues(easedProgress));
+        if (progress < 1) {
+          animationFrame = window.requestAnimationFrame(update);
+        } else {
+          animationFrame = null;
+        }
+      };
+
+      animationFrame = window.requestAnimationFrame(update);
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !isInView) {
+        isInView = true;
+        animateProgress();
+      } else if (!entry.isIntersecting && isInView) {
+        isInView = false;
+        resetProgress();
+      }
+    }, { threshold: 0.15 });
+
+    const resumeIfVisible = () => {
+      if (isInView && animationFrame === null && document.visibilityState === 'visible') {
+        animateProgress();
+      }
+    };
+    const handlePageVisibility = () => {
+      if (document.visibilityState === 'hidden') resetProgress();
+      else resumeIfVisible();
+    };
+
+    observer.observe(section);
+    document.addEventListener('visibilitychange', handlePageVisibility);
+    window.addEventListener('blur', resetProgress);
+    window.addEventListener('focus', resumeIfVisible);
+    window.addEventListener('pagehide', resetProgress);
+    window.addEventListener('pageshow', resumeIfVisible);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handlePageVisibility);
+      window.removeEventListener('blur', resetProgress);
+      window.removeEventListener('focus', resumeIfVisible);
+      window.removeEventListener('pagehide', resetProgress);
+      window.removeEventListener('pageshow', resumeIfVisible);
+      if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
+    };
   }, [activeTab]);
 
   return (
@@ -504,7 +623,7 @@ export default function About() {
             <div className="tab-contents-container">
               {/* 1. SKILLS TAB */}
               {activeTab === 'skills' && (
-                <div id="skills" className="tab-contents active-tab">
+                <div id="skills" ref={skillsContainerRef} className="tab-contents active-tab">
                   <div className="skills-grid">
                     {SKILL_CATEGORIES.map((cat, idx) => (
                       <div key={idx} className="skill-category-card">
@@ -515,6 +634,8 @@ export default function About() {
 
                         <div className="skill-items-list">
                           {cat.skills.map((skill, sIdx) => {
+                            const percentageKey = `${cat.title}:${skill.name}`;
+                            const percentage = skillPercentages[percentageKey] ?? 0;
                             const badgeClass =
                               skill.level === 'Expert'
                                 ? 'badge-expert'
@@ -534,14 +655,26 @@ export default function About() {
                                       {skill.years && <span className="skill-years">{skill.years}</span>}
                                     </div>
                                   </div>
-                                  <span className={`skill-badge ${badgeClass}`}>
-                                    {skill.level}
-                                  </span>
+                                  <div className="skill-meter-meta">
+                                    <span className="skill-percentage" aria-hidden="true">
+                                      {percentage}%
+                                    </span>
+                                    <span className={`skill-badge ${badgeClass}`}>
+                                      {skill.level}
+                                    </span>
+                                  </div>
                                 </div>
-                                <div className="skill-bar-track" aria-hidden="true">
+                                <div
+                                  className="skill-bar-track"
+                                  role="progressbar"
+                                  aria-label={`${skill.name} proficiency`}
+                                  aria-valuemin={0}
+                                  aria-valuemax={100}
+                                  aria-valuenow={percentage}
+                                >
                                   <div
                                     className="skill-bar-fill"
-                                    style={{ width: `${skill.percentage}%` }}
+                                    style={{ width: `${percentage}%` }}
                                   />
                                 </div>
                               </div>

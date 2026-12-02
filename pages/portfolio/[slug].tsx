@@ -60,14 +60,16 @@ export default function ProjectPage({
               >
                 View Project <span aria-hidden="true">↗</span>
               </a>
-              <a
-                href={project.sourceCode}
-                className="btn-secondary"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View Source Code
-              </a>
+              {project.sourceCode ? (
+                <a
+                  href={project.sourceCode}
+                  className="btn-secondary"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View Source Code
+                </a>
+              ) : null}
             </div>
             <div className="project-detail-image">
               <img src={project.image} alt={`${project.title} preview`} />
@@ -115,7 +117,11 @@ export default function ProjectPage({
           <div className="container">
             <div className="project-detail-cta-card">
               <h2>Want to explore the project?</h2>
-              <p>Visit the project or browse its source code.</p>
+              <p>
+                {project.sourceCode
+                  ? 'Visit the project or browse its source code.'
+                  : 'Explore the live project.'}
+              </p>
               <div className="project-detail-actions">
                 <a
                   href={project.link}
@@ -125,14 +131,16 @@ export default function ProjectPage({
                 >
                   View Project <span aria-hidden="true">↗</span>
                 </a>
-                <a
-                  href={project.sourceCode}
-                  className="btn-secondary"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View Source Code
-                </a>
+                {project.sourceCode ? (
+                  <a
+                    href={project.sourceCode}
+                    className="btn-secondary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View Source Code
+                  </a>
+                ) : null}
               </div>
             </div>
           </div>
