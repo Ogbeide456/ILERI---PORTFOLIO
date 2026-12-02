@@ -4880,8 +4880,22 @@ footer span {
   margin-top: 0;
   padding: 0;
   border: 0;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   background: transparent;
   justify-content: space-between;
+}
+
+.video-controls-overlay .video-controls-left,
+.video-controls-overlay .video-controls-right {
+  max-width: 100%;
+}
+
+.video-controls-overlay .video-controls-right {
+  margin-left: auto;
+  justify-content: flex-end;
 }
 
 .video-controls-overlay .video-control-btn,
@@ -4908,6 +4922,13 @@ footer span {
 
 .video-controls-overlay .video-volume-label {
   color: #fff;
+}
+
+.video-control-error {
+  margin: 8px 4px 0;
+  color: #fecaca;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .video-center-play {
@@ -4974,6 +4995,13 @@ footer span {
   }
   .video-controls-overlay {
     padding: 22px 8px 8px;
+  }
+  .video-controls-overlay .video-controls {
+    justify-content: flex-start;
+  }
+  .video-controls-overlay .video-controls-right {
+    margin-left: 0;
+    justify-content: flex-start;
   }
 }
 

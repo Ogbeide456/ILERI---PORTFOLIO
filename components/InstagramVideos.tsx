@@ -1,6 +1,6 @@
-﻿'use client';
+'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
 type VideoItem = {
   id: string;
@@ -20,6 +20,25 @@ type ApiResponse = {
 };
 
 const VIDEOS_PER_PAGE = 6;
+const YOUTUBE_QUALITY_ORDER = ['hd1440', 'hd1080', 'hd720', 'large', 'medium', 'small', 'tiny'];
+const YOUTUBE_QUALITY_LABELS: Record<string, string> = {
+  auto: 'Auto',
+  hd1440: '1440p (2K)',
+  hd1080: '1080p',
+  hd720: '720p',
+  large: '480p',
+  medium: '360p',
+  small: '240p',
+  tiny: '144p',
+};
+
+function getYouTubeQualityOptions(player: any): string[] {
+  const available = player?.getAvailableQualityLevels?.();
+  if (!Array.isArray(available)) return ['auto'];
+
+  // Only expose qualities the current video offers, with 1440p as the highest selectable level.
+  return ['auto', ...YOUTUBE_QUALITY_ORDER.filter((quality) => available.includes(quality))];
+}
 
 function formatDate(value: string) {
   if (!value) return 'Date unavailable';
@@ -49,6 +68,7 @@ function getYouTubeId(video?: VideoItem | null): string | null {
   return m ? m[1] : null;
 }
 
+// Share one asynchronous IFrame API load across all player instances on the page.
 function loadYouTubeApi(): Promise<any> {
   if (typeof window === 'undefined') return Promise.reject(new Error('No window'));
   const w = window as any;
@@ -123,6 +143,12 @@ const IconQuality = () => (
     <rect x="3" y="4" width="18" height="14" rx="2" /><path d="M7 15V9h2.5a2 2 0 010 4H7" /><path d="M14 15V9h2a3 3 0 010 6h-2z" />
   </svg>
 );
+const IconCaptions = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="M10 10a2 2 0 100 4m8-4a2 2 0 100 4" />
+  </svg>
+);
 const IconSpeed = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <circle cx="12" cy="13" r="8" /><path d="M12 13l3-3" /><path d="M12 5v2" />
@@ -146,10 +172,12 @@ export default function InstagramVideos() {
   const [muted, setMuted] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [quality, setQuality] = useState('auto');
+  const [captionsEnabled, setCaptionsEnabled] = useState(false);
   const [loop, setLoop] = useState(false);
   const [availableRates, setAvailableRates] = useState<number[]>([0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]);
   const [availableQualities, setAvailableQualities] = useState<string[]>(['auto']);
   const [controlsVisible, setControlsVisible] = useState(true);
+  const [controlError, setControlError] = useState<string | null>(null);
 
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
   const ytHostRef = useRef<HTMLDivElement | null>(null);
@@ -235,7 +263,6 @@ export default function InstagramVideos() {
         if (typeof p.getVolume === 'function') setVolume(Math.round(p.getVolume()));
         if (typeof p.isMuted === 'function') setMuted(!!p.isMuted());
         if (typeof p.getPlaybackRate === 'function') setPlaybackRate(p.getPlaybackRate());
-        if (typeof p.getPlaybackQuality === 'function') setQuality(p.getPlaybackQuality() || 'auto');
       } catch {}
     }, 300);
   };
@@ -270,6 +297,7 @@ export default function InstagramVideos() {
             iv_load_policy: 3,
             fs: 0,
             disablekb: 1,
+            origin: window.location.origin,
           },
           events: {
             onReady: (e: any) => {
@@ -277,8 +305,7 @@ export default function InstagramVideos() {
               try {
                 const rates = e?.target?.getAvailablePlaybackRates?.();
                 if (Array.isArray(rates) && rates.length) setAvailableRates(rates);
-                const quals = e?.target?.getAvailableQualityLevels?.();
-                if (Array.isArray(quals) && quals.length) setAvailableQualities(['auto', ...quals.filter((q: string) => q !== 'auto')]);
+                setAvailableQualities(getYouTubeQualityOptions(e?.target));
                 setDuration(e?.target?.getDuration?.() || 0);
               } catch {}
               startPolling();
@@ -286,14 +313,22 @@ export default function InstagramVideos() {
             onStateChange: (e: any) => {
               const state = e?.data;
               const YTState = (window as any).YT?.PlayerState || {};
-              if (state === YTState.PLAYING) setIsPlaying(true);
-              else if (state === YTState.PAUSED || state === YTState.CUED) setIsPlaying(false);
+              if (state === YTState.PLAYING) {
+                setIsPlaying(true);
+                setAvailableQualities(getYouTubeQualityOptions(e?.target));
+              } else if (state === YTState.PAUSED || state === YTState.CUED) setIsPlaying(false);
               else if (state === YTState.ENDED) {
                 setIsPlaying(false);
                 if (loopRef.current && ytPlayerRef.current) {
                   try { ytPlayerRef.current.seekTo(0, true); ytPlayerRef.current.playVideo(); } catch {}
                 }
               }
+            },
+            onPlaybackQualityChange: (e: any) => {
+              const nextQuality = e?.data;
+              const available = getYouTubeQualityOptions(e?.target);
+              setAvailableQualities(available);
+              setQuality(available.includes(nextQuality) ? nextQuality : 'auto');
             },
           },
         });
@@ -328,6 +363,10 @@ export default function InstagramVideos() {
     setIsPlaying(false);
     setCurrentTime(0);
     setDuration(0);
+    setQuality('auto');
+    setCaptionsEnabled(false);
+    setAvailableQualities(['auto']);
+    setControlError(null);
     setControlsVisible(true);
   }, [currentIndex]);
 
@@ -446,8 +485,66 @@ export default function InstagramVideos() {
   };
 
   const onQualityChange = (q: string) => {
-    setQuality(q);
-    if (isYouTube) { try { ytPlayerRef.current?.setPlaybackQuality?.(q); } catch {} }
+    const player = ytPlayerRef.current;
+    if (!isYouTube || !player || typeof player.setPlaybackQuality !== 'function') {
+      setControlError('Manual quality selection is unavailable for this video. YouTube chooses the available quality automatically.');
+      return;
+    }
+
+    try {
+      player.setPlaybackQuality(q);
+      setQuality(q);
+      setControlError(null);
+    } catch {
+      setControlError('YouTube could not apply that quality. Try Auto or another available option.');
+    }
+    pokeControls();
+  };
+
+  const toggleCaptions = () => {
+    const player = ytPlayerRef.current;
+    if (!isYouTube || !player) return;
+
+    try {
+      if (captionsEnabled) {
+        if (typeof player.unloadModule !== 'function') {
+          setControlError('Captions cannot be turned off for this video.');
+          return;
+        }
+        player.unloadModule('captions');
+        setCaptionsEnabled(false);
+        setControlError(null);
+      } else {
+        if (
+          typeof player.loadModule !== 'function' ||
+          typeof player.getOption !== 'function' ||
+          typeof player.setOption !== 'function'
+        ) {
+          setControlError('Caption controls are unavailable for this video.');
+          return;
+        }
+
+        player.loadModule('captions');
+        const tracks = player.getOption('captions', 'tracklist');
+        if (!Array.isArray(tracks) || tracks.length === 0) {
+          player.unloadModule?.('captions');
+          setControlError('No captions are available for this video.');
+          return;
+        }
+
+        const preferredLanguage = navigator.language.toLowerCase();
+        const preferredBaseLanguage = preferredLanguage.split('-')[0];
+        const track =
+          tracks.find((item: { languageCode?: string }) => item.languageCode?.toLowerCase() === preferredLanguage) ||
+          tracks.find((item: { languageCode?: string }) => item.languageCode?.toLowerCase() === preferredBaseLanguage) ||
+          tracks[0];
+        player.setOption('captions', 'track', track);
+        setCaptionsEnabled(true);
+        setControlError(null);
+      }
+    } catch {
+      setControlError('YouTube could not change captions for this video.');
+    }
     pokeControls();
   };
 
@@ -459,6 +556,58 @@ export default function InstagramVideos() {
       else await container.requestFullscreen?.();
     } catch {}
     pokeControls();
+  };
+
+  // Keep shortcuts inside the focused player and leave native form-control keys alone.
+  const handlePlayerKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      target.closest('input, select, textarea, [contenteditable="true"]')
+    ) {
+      return;
+    }
+
+    const key = event.key.toLowerCase();
+    if ((key === ' ' || event.code === 'Space') && target instanceof HTMLElement && target.closest('button')) {
+      return;
+    }
+
+    switch (key) {
+      case ' ':
+      case 'k':
+        void togglePlay();
+        break;
+      case 'f':
+        void toggleFullscreen();
+        break;
+      case 'm':
+        toggleMute();
+        break;
+      case 'c':
+        toggleCaptions();
+        break;
+      case 'j':
+      case 'arrowleft':
+        seekBy(-10);
+        break;
+      case 'l':
+      case 'arrowright':
+        seekBy(10);
+        break;
+      case 'arrowup':
+        changeVolume(5);
+        break;
+      case 'arrowdown':
+        changeVolume(-5);
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
   };
 
   const formatTime = (s: number) => {
@@ -493,6 +642,12 @@ export default function InstagramVideos() {
       <div className="video-player-shell video-watch-shell" ref={playerContainerRef}>
         <div
           className={`video-stage video-stage-interactive ${controlsVisible ? 'controls-visible' : 'controls-hidden'}`}
+          tabIndex={0}
+          aria-label="Video player. Press Space or K to play or pause, J or L or left or right arrow to seek 10 seconds, F for fullscreen, M for mute, C for captions, and up or down arrow to adjust volume."
+          onKeyDown={handlePlayerKeyDown}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) event.currentTarget.focus();
+          }}
           onMouseMove={pokeControls}
           onMouseLeave={() => { if (isPlaying) setControlsVisible(false); }}
           onTouchStart={pokeControls}
@@ -549,7 +704,7 @@ export default function InstagramVideos() {
             </div>
 
             <div className="video-controls" aria-label="Video controls">
-              <div className="video-controls-group">
+              <div className="video-controls-group video-controls-left">
                 <button type="button" className="video-control-btn" onClick={goPrev} title="Previous video" aria-label="Previous video"><IconPrev /></button>
                 <button type="button" className="video-control-btn" onClick={() => seekBy(-10)} title="Rewind 10 seconds" aria-label="Rewind 10 seconds"><IconRewind /></button>
                 <button type="button" className={`video-control-btn video-control-btn-play ${isPlaying ? 'is-pause' : 'is-play'}`} onClick={togglePlay} title={isPlaying ? 'Pause' : 'Play'} aria-label={isPlaying ? 'Pause' : 'Play'}>
@@ -557,9 +712,6 @@ export default function InstagramVideos() {
                 </button>
                 <button type="button" className="video-control-btn" onClick={() => seekBy(10)} title="Fast forward 10 seconds" aria-label="Fast forward 10 seconds"><IconForward /></button>
                 <button type="button" className="video-control-btn" onClick={goNext} title="Next video" aria-label="Next video"><IconNext /></button>
-              </div>
-
-              <div className="video-controls-group">
                 <button type="button" className="video-control-btn" onClick={() => changeVolume(-10)} title="Decrease volume" aria-label="Decrease volume"><IconVolumeDown /></button>
                 <button type="button" className="video-control-btn" onClick={toggleMute} title={muted ? 'Unmute' : 'Mute'} aria-label={muted ? 'Unmute' : 'Mute'}>
                   {muted || volume === 0 ? <IconMute /> : volume < 50 ? <IconVolumeDown /> : <IconVolumeUp />}
@@ -568,23 +720,35 @@ export default function InstagramVideos() {
                 <span className="video-volume-label" aria-label="Volume level">{muted ? 'Muted' : `${volume}%`}</span>
               </div>
 
-              <div className="video-controls-group">
+              <div className="video-controls-group video-controls-right">
                 <label className="video-select-control" title="Playback speed">
                   <span className="video-select-icon"><IconSpeed /></span>
                   <select aria-label="Playback speed" value={playbackRate} onChange={(e) => onPlaybackRateChange(Number(e.target.value))}>
                     {rates.map((s) => (<option key={s} value={s}>{s}x</option>))}
                   </select>
                 </label>
-                <label className="video-select-control" title="Quality">
+                <button
+                  type="button"
+                  className={`video-control-btn ${captionsEnabled ? 'is-active' : ''}`}
+                  onClick={toggleCaptions}
+                  title="Captions (C)"
+                  aria-label={captionsEnabled ? 'Turn captions off' : 'Turn captions on'}
+                  aria-pressed={captionsEnabled}
+                  disabled={!isYouTube}
+                >
+                  <IconCaptions />
+                </button>
+                <label className="video-select-control" title="Quality (YouTube may adjust it based on availability and connection)">
                   <span className="video-select-icon"><IconQuality /></span>
-                  <select aria-label="Quality" value={quality} onChange={(e) => onQualityChange(e.target.value)}>
-                    {qualities.map((q) => (<option key={q} value={q}>{q === 'auto' ? 'Auto' : q}</option>))}
+                  <select aria-label="Quality (maximum selectable quality is 1440p)" value={quality} onChange={(e) => onQualityChange(e.target.value)} disabled={!isYouTube}>
+                    {qualities.map((q) => (<option key={q} value={q}>{YOUTUBE_QUALITY_LABELS[q] || 'Auto'}</option>))}
                   </select>
                 </label>
                 <button type="button" className={`video-control-btn ${loop ? 'is-active' : ''}`} onClick={() => setLoop((v) => !v)} title={loop ? 'Loop on' : 'Loop off'} aria-label={loop ? 'Disable loop' : 'Enable loop'} aria-pressed={loop}><IconLoop /></button>
-                <button type="button" className="video-control-btn" onClick={toggleFullscreen} title="Fullscreen" aria-label="Fullscreen"><IconFullscreen /></button>
+                <button type="button" className="video-control-btn" onClick={toggleFullscreen} title="Fullscreen (F)" aria-label="Fullscreen"><IconFullscreen /></button>
               </div>
             </div>
+            {controlError ? <p className="video-control-error" role="status">{controlError}</p> : null}
           </div>
         </div>
 

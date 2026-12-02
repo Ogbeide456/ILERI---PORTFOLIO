@@ -569,9 +569,9 @@ export default function About() {
             <h2 className="sub-title">About Me</h2>
 
             <p className="about-desc">
-              I&apos;m a passionate Full-Stack Software Developer who studied Industrial
+              I&apos;m a passionate Full-Stack Software Engineer who studied Industrial
               Mathematics – Computer Science at Covenant University. I love building
-              clean, scalable web applications, designing aesthetic user experiences,
+              clean, functional & scalable web applications, designing aesthetic user experiences,
               and solving complex problems through code, data, and modern architecture.
             </p>
 

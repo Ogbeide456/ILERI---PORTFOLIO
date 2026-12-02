@@ -28,7 +28,7 @@ const headingVariants: Segment[][] = [
       children: [{ type: 'text', value: 'Ogbeide Samuel Ilerioluwakiye' }],
     },
     { type: 'br' },
-    { type: 'text', value: "and I\u2019m a Full-Stack Developer from " },
+    { type: 'text', value: "and I\u2019m a Full-Stack Software Engineer from " },
     {
       type: 'styled',
       className: 'flag-ng',

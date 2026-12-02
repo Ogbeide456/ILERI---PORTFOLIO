@@ -33,7 +33,7 @@ const Home: NextPage = () => {
   return (
     <>
       <Head>
-        <title>Ogbeide Samuel Ilerioluwakiye Portfolio Website— Full-Stack Software Developer</title>
+        <title>Ogbeide Samuel Ilerioluwakiye Portfolio Website— Full-Stack Software Engineer</title>
         <meta
           name="description"
           content="Portfolio of Ogbeide Samuel Ilerioluwakiye — Front-End Developer from Nigeria specialising in React, Web Design, and Data Analysis."

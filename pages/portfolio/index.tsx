@@ -1,8 +1,8 @@
-import Head from 'next/head';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import PortfolioSection from '../components/Portfolio';
-import RevealObserver from '../components/RevealObserver';
+﻿import Head from 'next/head';
+import Navbar from '../../components/Navbar';
+import Footer from '../../components/Footer';
+import PortfolioSection from '../../components/Portfolio';
+import RevealObserver from '../../components/RevealObserver';
 
 export default function PortfolioPage() {
   return (
