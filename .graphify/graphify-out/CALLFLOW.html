@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.graphify — Complete Call Flow &amp; Architecture Documentation</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+:root {
+  --bg: #0f172a; --surface: #1e293b; --border: #334155;
+  --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+  --warn: #fbbf24; --err: #f87171; --ok: #34d399;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+.container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+h1 { font-size: 2.4rem; margin-bottom: 8px; background: linear-gradient(135deg, var(--accent), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+h2 { font-size: 1.7rem; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
+h3 { font-size: 1.25rem; margin: 32px 0 12px; color: var(--accent); }
+h4 { font-size: 1.05rem; margin: 20px 0 8px; color: var(--warn); }
+p { margin: 8px 0; color: var(--muted); }
+.subtitle { color: var(--muted); font-size: 1.1rem; margin-bottom: 32px; }
+.mermaid { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 20px 0; overflow-x: auto; position: relative; }
+.mermaid.is-enhanced { padding: 0; overflow: hidden; min-height: 260px; }
+.mermaid-viewport { padding: 54px 24px 24px; overflow: hidden; cursor: grab; touch-action: none; min-height: 260px; }
+.mermaid-viewport.is-dragging { cursor: grabbing; }
+.mermaid-viewport svg { max-width: none !important; height: auto; transform-origin: 0 0; transition: transform 120ms ease; }
+.mermaid-toolbar { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px; background: rgba(15,23,42,0.92); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
+.mermaid-toolbar button, .mermaid-toolbar .zoom-level { height: 28px; min-width: 32px; border: 1px solid var(--border); border-radius: 6px; background: #1e293b; color: var(--text); font: 600 0.78rem system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; }
+.mermaid-toolbar button { cursor: pointer; }
+.mermaid-toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+.mermaid-toolbar .zoom-level { min-width: 52px; color: var(--muted); background: transparent; }
+.call-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+.call-table th { background: #1a2744; color: var(--accent); text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+.call-table td { padding: 8px 14px; border: 1px solid var(--border); vertical-align: top; }
+.call-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+.tag-async { background: #7c3aed33; color: #a78bfa; }
+.tag-class { background: #05966933; color: var(--ok); }
+.tag-func { background: #2563eb33; color: var(--accent); }
+.tag-cmd { background: #d9770633; color: var(--warn); }
+.tag-endpoint { background: #dc262633; color: var(--err); }
+.tag-hook { background: #db277733; color: #f472b6; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 16px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 16px 0; }
+.arrow-chain { font-family: 'Fira Code', monospace; font-size: 0.85rem; color: var(--accent); padding: 10px; background: rgba(56,189,248,0.06); border-radius: 6px; }
+code { font-family: 'Fira Code', 'Cascadia Code', monospace; background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 3px; font-size: 0.88em; }
+ul, ol { margin: 8px 0 8px 24px; color: var(--muted); }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+.nav { position: sticky; top: 0; background: var(--bg); z-index: 10; padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.9rem; }
+.nav a { text-decoration: none; }
+.nav a:hover { text-decoration: underline; }
+@media (max-width: 768px) { .container { padding: 16px; } h1 { font-size: 1.8rem; } }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>.graphify — Complete Call Flow &amp; Architecture Documentation</h1>
+<p class="subtitle">Generated from graphify knowledge graph: 190 nodes, 321 edges, 11 communities. Commit: 71dbada</p>
+
+<div class="nav">
+    <a href="#overview">Architecture Overview</a>
+    <a href="#build-graph">Graph Build</a>
+    <a href="#serve-api">Serving API</a>
+    <a href="#components-abouttsx-youtubevideostsx">Components Abouttsx Youtubevideostsx</a>
+    <a href="#pages-components-portfolio">Pages Components Portfolio</a>
+    <a href="#components-themecontexttsx-marqueetsx">Components Themecontexttsx Marqueetsx</a>
+    <a href="#components-contacttsx-toolscarouseltsx">Components Contacttsx Toolscarouseltsx</a>
+    <a href="#components-herotsx-statstsx">Components Herotsx Statstsx</a>
+    <a href="#documenttsx-document-pages">Documenttsx Document Pages</a>
+    <a href="#nextconfigjs-next-nextconfig">Nextconfigjs Next Nextconfig</a>
+</div>
+
+<!-- ====== Architecture Overview ====== -->
+<h2 id="overview">1. Architecture Overview</h2>
+
+<div class="mermaid">
+
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    BUILD_GRAPH_321CBB04("Graph Build<br/><small>72 nodes</small>")
+    class BUILD_GRAPH_321CBB04 module;
+    SERVE_API_35EC8E86("Serving API<br/><small>12 nodes</small>")
+    class SERVE_API_35EC8E86 module;
+    COMPONENTS_ABOUTTSX_YOUTUBEVIDEOSTSX_98589CC1("Components Abouttsx Youtubevideostsx<br/><small>30 nodes</small>")
+    class COMPONENTS_ABOUTTSX_YOUTUBEVIDEOSTSX_98589CC1 module;
+    PAGES_COMPONENTS_PORTFOLIO_9DA21605("Pages Components Portfolio<br/><small>24 nodes</small>")
+    class PAGES_COMPONENTS_PORTFOLIO_9DA21605 module;
+    COMPONENTS_THEMECONTEXTTSX_MARQUEETSX_29336715("Components Themecontexttsx Marqueetsx<br/><small>19 nodes</small>")
+    class COMPONENTS_THEMECONTEXTTSX_MARQUEETSX_29336715 module;
+    COMPONENTS_CONTACTTSX_TOOLSCAROUSELTSX_BDB98FA3("Components Contacttsx Toolscarouseltsx<br/><small>17 nodes</small>")
+    class COMPONENTS_CONTACTTSX_TOOLSCAROUSELTSX_BDB98FA3 module;
+    COMPONENTS_HEROTSX_STATSTSX_20152E6D("Components Herotsx Statstsx<br/><small>10 nodes</small>")
+    class COMPONENTS_HEROTSX_STATSTSX_20152E6D module;
+    DOCUMENTTSX_DOCUMENT_PAGES_0AE9E72C("Documenttsx Document Pages<br/><small>3 nodes</small>")
+    class DOCUMENTTSX_DOCUMENT_PAGES_0AE9E72C module;
+    NEXTCONFIGJS_NEXT_NEXTCONFIG_E3F466DA("Nextconfigjs Next Nextconfig<br/><small>3 nodes</small>")
+    class NEXTCONFIGJS_NEXT_NEXTCONFIG_E3F466DA module;
+    PAGES_COMPONENTS_PORTFOLIO_9DA21605 -->|imports x7| COMPONENTS_THEMECONTEXTTSX_MARQUEETSX_29336715
+    COMPONENTS_CONTACTTSX_TOOLSCAROUSELTSX_BDB98FA3 -->|imports x7| PAGES_COMPONENTS_PORTFOLIO_9DA21605
+    PAGES_COMPONENTS_PORTFOLIO_9DA21605 -->|imports x6| COMPONENTS_CONTACTTSX_TOOLSCAROUSELTSX_BDB98FA3
+    COMPONENTS_CONTACTTSX_TOOLSCAROUSELTSX_BDB98FA3 -->|imports x4| COMPONENTS_THEMECONTEXTTSX_MARQUEETSX_29336715
+    COMPONENTS_CONTACTTSX_TOOLSCAROUSELTSX_BDB98FA3 -->|calls x3| COMPONENTS_HEROTSX_STATSTSX_20152E6D
+    COMPONENTS_CONTACTTSX_TOOLSCAROUSELTSX_BDB98FA3 -->|calls x3| COMPONENTS_ABOUTTSX_YOUTUBEVIDEOSTSX_98589CC1
+    BUILD_GRAPH_321CBB04 -->|imports x3| SERVE_API_35EC8E86
+    BUILD_GRAPH_321CBB04 -->|imports x2| COMPONENTS_THEMECONTEXTTSX_MARQUEETSX_29336715
+    COMPONENTS_ABOUTTSX_YOUTUBEVIDEOSTSX_98589CC1 -->|imports x2| COMPONENTS_THEMECONTEXTTSX_MARQUEETSX_29336715
+    PAGES_COMPONENTS_PORTFOLIO_9DA21605 -->|imports x2| COMPONENTS_ABOUTTSX_YOUTUBEVIDEOSTSX_98589CC1
+    COMPONENTS_HEROTSX_STATSTSX_20152E6D -->|imports x2| COMPONENTS_THEMECONTEXTTSX_MARQUEETSX_29336715
+    PAGES_COMPONENTS_PORTFOLIO_9DA21605 -->|imports| SERVE_API_35EC8E86
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h4>Architecture Layers</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
+      <tr><td>Graph Build</td><td>72</td><td><code>0, 3, 5</code></td></tr><tr><td>Serving API</td><td>12</td><td><code>7</code></td></tr><tr><td>Components Abouttsx Youtubevideostsx</td><td>30</td><td><code>1</code></td></tr><tr><td>Pages Components Portfolio</td><td>24</td><td><code>2</code></td></tr><tr><td>Components Themecontexttsx Marqueetsx</td><td>19</td><td><code>4</code></td></tr><tr><td>Components Contacttsx Toolscarouseltsx</td><td>17</td><td><code>6</code></td></tr><tr><td>Components Herotsx Statstsx</td><td>10</td><td><code>8</code></td></tr><tr><td>Documenttsx Document Pages</td><td>3</td><td><code>10</code></td></tr><tr><td>Nextconfigjs Next Nextconfig</td><td>3</td><td><code>9</code></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Core Flow</h4>
+    <div class="arrow-chain">Graph Build -&gt; Serving API -&gt; Components Abouttsx Youtubevideostsx -&gt; Components Themecontexttsx Marqueetsx -&gt; Pages Components Portfolio -&gt; Components Contacttsx Toolscarouseltsx -&gt; Components Herotsx Statstsx</div>
+  </div>
+</div>
+<hr>
+<!-- ====== 2. Graph Build ====== -->
+<h2 id="build-graph">2. Graph Build</h2>
+<p>Graph Build groups implementation around packagejson, tsconfigjson, contactts, types, mostly in package.json, tsconfig.json, lib/contactExpress.js. This section covers 72 nodes and 89 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Graph Build (72 nodes, 89 edges)
+    subgraph build_graph_package_json_4e40bfbd["package.json"]
+        package_582681c2("package.json")
+        ref_emailjs_browser_6051e363("@emailjs/browser<br/><small>package.json</small>")
+        ref_vercel_analytics_c416b66f("@vercel/analytics<br/><small>package.json</small>")
+        ref_axios_764701d9("axios<br/><small>package.json</small>")
+        ref_cors_c3ba69b0("cors<br/><small>package.json</small>")
+        ref_dotenv_f23d7946("dotenv<br/><small>package.json</small>")
+        ref_express_54e0f975("express<br/><small>package.json</small>")
+        ref_mongoose_82e6b0eb("mongoose<br/><small>package.json</small>")
+        ref_react_dom_61ea372d("react-dom<br/><small>package.json</small>")
+        ref_babel_plugin_proposal_class_static_block_16f2fd26("@babel/plugin-proposal-class-static-block<br/><small>package.json</small>")
+        ref_types_node_4b20becf("@types/node<br/><small>package.json</small>")
+    end
+    subgraph build_graph_lib_contactExpress_js_39005a11["lib/contactExpress.js"]
+        lib_contactexpress_13090be8("contactExpress.js")
+        lib_contactexpress_contactexpresshandler_67ab290d("contactExpressHandler()<br/><small>lib/contactExpress.js</small>")
+        lib_contactexpress_app_9c78d762("app<br/><small>lib/contactExpress.js</small>")
+    end
+    subgraph build_graph_pages_api_contact_ts_95e537cc["pages/api/contact.ts"]
+        pages_api_contact_f1e243bb("contact.ts")
+        pages_api_contact_handler_956777d7("handler()<br/><small>pages/api/contact.ts</small>")
+    end
+    lib_mongodb_606aecb0("mongodb.ts")
+    models_contact_4b80ba89("Contact.ts")
+    lib_contactexpress_contactexpresshandler_67ab290d -->|calls| lib_contactexpress_app_9c78d762
+    pages_api_contact_handler_956777d7 -->|calls| lib_contactexpress_contactexpresshandler_67ab290d
+    package_582681c2 -->|imports| ref_emailjs_browser_6051e363
+    package_582681c2 -->|imports| ref_vercel_analytics_c416b66f
+    package_582681c2 -->|imports| ref_axios_764701d9
+    package_582681c2 -->|imports| ref_cors_c3ba69b0
+    package_582681c2 -->|imports| ref_dotenv_f23d7946
+    package_582681c2 -->|imports| ref_express_54e0f975
+    package_582681c2 -->|imports| ref_mongoose_82e6b0eb
+    package_582681c2 -->|imports| ref_react_dom_61ea372d
+    package_582681c2 -->|imports| ref_babel_plugin_proposal_class_static_block_16f2fd26
+    package_582681c2 -->|imports| ref_types_node_4b20becf
+    lib_contactexpress_13090be8 -->|imports| ref_express_54e0f975
+    lib_contactexpress_13090be8 -->|imports| lib_mongodb_606aecb0
+    lib_contactexpress_13090be8 -->|imports| models_contact_4b80ba89
+    lib_mongodb_606aecb0 -->|imports| ref_mongoose_82e6b0eb
+    models_contact_4b80ba89 -->|imports| ref_mongoose_82e6b0eb
+    pages_api_contact_f1e243bb -->|imports| lib_contactexpress_contactexpresshandler_67ab290d
+    pages_api_contact_f1e243bb -->|imports| lib_contactexpress_13090be8
+    %% Omitted for readability: 54 nodes, 0 edges
+    class package_582681c2 function;
+    class ref_emailjs_browser_6051e363 function;
+    class ref_vercel_analytics_c416b66f function;
+    class ref_axios_764701d9 function;
+    class ref_cors_c3ba69b0 function;
+    class ref_dotenv_f23d7946 function;
+    class ref_express_54e0f975 function;
+    class ref_mongoose_82e6b0eb function;
+    class ref_react_dom_61ea372d function;
+    class ref_babel_plugin_proposal_class_static_block_16f2fd26 function;
+    class ref_types_node_4b20becf function;
+    class lib_contactexpress_13090be8 module;
+    class lib_contactexpress_contactexpresshandler_67ab290d function;
+    class lib_contactexpress_app_9c78d762 function;
+    class pages_api_contact_f1e243bb module;
+    class pages_api_contact_handler_956777d7 function;
+    class lib_mongodb_606aecb0 module;
+    class models_contact_4b80ba89 klass;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@babel/plugin-proposal-class-static-block</code><br><small style="color:var(--muted)">package.json</small><br><code>@emailjs/browser</code><br><small style="color:var(--muted)">package.json</small><br><code>@types/node</code><br><small style="color:var(--muted)">package.json</small><br>+12 more</td>
+  <td>package.json node in package.json.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>dependencies</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>dependencies node in package.json.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>axios@^1.20.0</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>axios@^1.20.0 node in package.json.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>cors@^2.8.6</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>cors@^2.8.6 node in package.json.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>dotenv@^17.4.2</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>dotenv@^17.4.2 node in package.json.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>@emailjs/browser@^4.4.1</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@emailjs/browser@^4.4.1 node in package.json.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>react@18.2.0</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>react@18.2.0 node in package.json.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>react-dom@18.2.0</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>react-dom@18.2.0 node in package.json.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>@vercel/analytics@^2.0.1</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Orchestrates analysis and returns structured documentation data.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>devDependencies</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>devDependencies node in package.json.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>@babel/plugin-proposal-class-static-block@^7.21.0</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@babel/plugin-proposal-class-static-block@^7.21.0 node in package.json.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>@types/node@18.11.9</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@types/node@18.11.9 node in package.json.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>@types/react@18.0.25</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@types/react@18.0.25 node in package.json.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>@types/react-dom@18.0.9</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@types/react-dom@18.0.9 node in package.json.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>typescript@^7.0.2</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>typescript@^7.0.2 node in package.json.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>name</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>name node in package.json.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>private</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>private node in package.json.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>scripts</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>scripts node in package.json.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>build</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>build node in package.json.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>dev</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>dev node in package.json.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>start</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>start node in package.json.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>version</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>version node in package.json.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>axios</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>axios node in package.json.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>@babel/plugin-proposal-class-static-block</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>@babel/plugin-proposal-class-static-block node in package.json.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>cors</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>cors node in package.json.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>dotenv</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>dotenv node in package.json.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>@emailjs/browser</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>@emailjs/browser node in package.json.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>react-dom</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>react-dom node in package.json.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>@types/node</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>@types/node node in package.json.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>@types/react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>@types/react node in package.json.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>package.json</code></td><td>37 nodes</td></tr>
+<tr><td><code>tsconfig.json</code></td><td>20 nodes</td></tr>
+<tr><td><code>lib/contactExpress.js</code></td><td>5 nodes</td></tr>
+<tr><td><code>lib/mongodb.ts</code></td><td>4 nodes</td></tr>
+<tr><td><code>models/Contact.ts</code></td><td>3 nodes</td></tr>
+<tr><td><code>pages/api/contact.ts</code></td><td>3 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x53, imports x15, declares x13, imports x6. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 3. Serving API ====== -->
+<h2 id="serve-api">3. Serving API</h2>
+<p>Serving API groups implementation around youtube, videosts, pages, api, mostly in pages/api/youtube-videos.ts, package.json. This section covers 12 nodes and 16 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Serving API (12 nodes, 16 edges)
+    subgraph serve_api_pages_api_youtube_videos_ts_4f95b099["pages/api/youtube-videos.ts"]
+        pages_api_youtube_videos_b833ce08("youtube-videos.ts")
+        pages_api_youtube_videos_handler_75e2827e("handler()<br/><small>pages/api/youtube-videos.ts</small>")
+        pages_api_youtube_videos_fetchallyoutubevideos_93b84820("fetchAllYouTubeVideos()<br/><small>pages/api/youtube-videos.ts</small>")
+        pages_api_youtube_videos_resolveuploadsplaylisti_43258c2e("resolveUploadsPlaylistId()<br/><small>pages/api/youtube-videos.ts</small>")
+        pages_api_youtube_videos_fetchjson_415dd54f("fetchJson()<br/><small>pages/api/youtube-videos.ts</small>")
+        pages_api_youtube_videos_readfallback_7eb8f2d9("readFallback()<br/><small>pages/api/youtube-videos.ts</small>")
+        pages_api_youtube_videos_apiresponse_d94785af("ApiResponse<br/><small>pages/api/youtube-videos.ts</small>")
+        pages_api_youtube_videos_videoitem_a9be79d3("VideoItem<br/><small>pages/api/youtube-videos.ts</small>")
+    end
+    subgraph serve_api_External_generated_a71e9f44["External / generated"]
+        ref_fs_8204e0dd("ref_fs")
+        ref_path_6ea4f7de("ref_path")
+    end
+    subgraph serve_api_package_json_de2396b5["package.json"]
+        ref_next_a0ec2ea0("next<br/><small>package.json</small>")
+        package_dependencies_next_e23f1ebc("next@^16.3.5<br/><small>package.json</small>")
+    end
+    pages_api_youtube_videos_fetchallyoutubevideos_93b84820 -->|calls| pages_api_youtube_videos_resolveuploadsplaylisti_43258c2e
+    pages_api_youtube_videos_fetchallyoutubevideos_93b84820 -->|calls| pages_api_youtube_videos_fetchjson_415dd54f
+    pages_api_youtube_videos_handler_75e2827e -->|calls| pages_api_youtube_videos_fetchallyoutubevideos_93b84820
+    pages_api_youtube_videos_handler_75e2827e -->|calls| pages_api_youtube_videos_readfallback_7eb8f2d9
+    pages_api_youtube_videos_resolveuploadsplaylisti_43258c2e -->|calls| pages_api_youtube_videos_fetchjson_415dd54f
+    pages_api_youtube_videos_b833ce08 -->|imports| ref_next_a0ec2ea0
+    pages_api_youtube_videos_b833ce08 -->|imports| ref_fs_8204e0dd
+    pages_api_youtube_videos_b833ce08 -->|imports| ref_path_6ea4f7de
+    class pages_api_youtube_videos_b833ce08 module;
+    class pages_api_youtube_videos_handler_75e2827e function;
+    class pages_api_youtube_videos_fetchallyoutubevideos_93b84820 function;
+    class pages_api_youtube_videos_resolveuploadsplaylisti_43258c2e function;
+    class pages_api_youtube_videos_fetchjson_415dd54f function;
+    class pages_api_youtube_videos_readfallback_7eb8f2d9 function;
+    class pages_api_youtube_videos_apiresponse_d94785af api;
+    class pages_api_youtube_videos_videoitem_a9be79d3 klass;
+    class ref_fs_8204e0dd function;
+    class ref_path_6ea4f7de function;
+    class ref_next_a0ec2ea0 function;
+    class package_dependencies_next_e23f1ebc function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>ApiResponse</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ApiResponse node in pages/api/youtube-videos.ts.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>VideoItem</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>VideoItem node in pages/api/youtube-videos.ts.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>fetchAllYouTubeVideos()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>handler()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td><code>fetchJson()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small><br><code>resolveUploadsPlaylistId()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td>fetchAllYouTubeVideos() node in pages/api/youtube-videos.ts.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>fetchJson()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchAllYouTubeVideos()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small><br><code>resolveUploadsPlaylistId()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>fetchJson() node in pages/api/youtube-videos.ts.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>handler()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>fetchAllYouTubeVideos()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small><br><code>readFallback()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td>handler() node in pages/api/youtube-videos.ts.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>readFallback()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>handler()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>readFallback() node in pages/api/youtube-videos.ts.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>resolveUploadsPlaylistId()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchAllYouTubeVideos()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td><code>fetchJson()</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td>resolveUploadsPlaylistId() node in pages/api/youtube-videos.ts.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>next@^16.3.5</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>next@^16.3.5 node in package.json.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>youtube-videos.ts</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>next</code><br><small style="color:var(--muted)">package.json</small><br><code>ref_fs</code><br><code>ref_path</code></td>
+  <td>Module file in pages/api/youtube-videos.ts.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>next</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small><br><code>contact.ts</code><br><small style="color:var(--muted)">pages/api/contact.ts</small><br><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small><br>+2 more</td>
+  <td>No direct outbound edge</td>
+  <td>next node in package.json.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>ref_fs</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>youtube-videos.ts</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>ref_fs node in project.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>ref_path</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>youtube-videos.ts</code><br><small style="color:var(--muted)">pages/api/youtube-videos.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>ref_path node in project.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>pages/api/youtube-videos.ts</code></td><td>8 nodes</td></tr>
+<tr><td><code>package.json</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x7, calls x5, imports x3, declares x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 4. Components Abouttsx Youtubevideostsx ====== -->
+<h2 id="components-abouttsx-youtubevideostsx">4. Components Abouttsx Youtubevideostsx</h2>
+<p>Components Abouttsx Youtubevideostsx groups implementation around components, abouttsx, youtubevideostsx, data, mostly in components/About.tsx, components/YouTubeVideos.tsx. This section covers 30 nodes and 35 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Components Abouttsx Youtubevideostsx (30 nodes, 35 edges)
+    subgraph components_abouttsx_youtubevideostsx_components_017b42ce["components/About.tsx"]
+        components_about_07ab36f9("About.tsx")
+        components_about_about_ae157118("About()<br/><small>components/About.tsx</small>")
+        components_about_certifications_data_0b5f135f("CERTIFICATIONS_DATA<br/><small>components/About.tsx</small>")
+        components_about_certitem_301767cc("CertItem<br/><small>components/About.tsx</small>")
+        components_about_education_data_1c7c5b02("EDUCATION_DATA<br/><small>components/About.tsx</small>")
+        components_about_experience_data_44fe88ea("EXPERIENCE_DATA<br/><small>components/About.tsx</small>")
+        components_about_educationitem_d00ea40e("EducationItem<br/><small>components/About.tsx</small>")
+        components_about_experienceitem_9c58f725("ExperienceItem<br/><small>components/About.tsx</small>")
+        components_about_proficiencylevel_689ce232("ProficiencyLevel<br/><small>components/About.tsx</small>")
+        components_about_skill_categories_0ce65fd4("SKILL_CATEGORIES<br/><small>components/About.tsx</small>")
+        components_about_skillcategory_0d0b0830("SkillCategory<br/><small>components/About.tsx</small>")
+        components_about_skillitem_879b1c2f("SkillItem<br/><small>components/About.tsx</small>")
+    end
+    subgraph components_abouttsx_youtubevideostsx_components_8fbe9d1a["components/YouTubeVideos.tsx"]
+        components_youtubevideos_youtubevideos_3b81e8e6("YouTubeVideos()<br/><small>components/YouTubeVideos.tsx</small>")
+        components_youtubevideos_gettitle_b68cdd9e("getTitle()<br/><small>components/YouTubeVideos.tsx</small>")
+        components_youtubevideos_getdescription_0aa55bd7("getDescription()<br/><small>components/YouTubeVideos.tsx</small>")
+        components_youtubevideos_formatdate_acfc1dfe("formatDate()<br/><small>components/YouTubeVideos.tsx</small>")
+        components_youtubevideos_getyoutubeid_ee45af7a("getYouTubeId()<br/><small>components/YouTubeVideos.tsx</small>")
+        components_youtubevideos_aa83fd15("YouTubeVideos.tsx")
+    end
+    components_about_about_ae157118 -->|calls| components_youtubevideos_youtubevideos_3b81e8e6
+    components_youtubevideos_youtubevideos_3b81e8e6 -->|calls| components_youtubevideos_gettitle_b68cdd9e
+    components_youtubevideos_youtubevideos_3b81e8e6 -->|calls| components_youtubevideos_getdescription_0aa55bd7
+    components_youtubevideos_youtubevideos_3b81e8e6 -->|calls| components_youtubevideos_formatdate_acfc1dfe
+    components_youtubevideos_youtubevideos_3b81e8e6 -->|calls| components_youtubevideos_getyoutubeid_ee45af7a
+    components_about_07ab36f9 -->|imports| components_youtubevideos_youtubevideos_3b81e8e6
+    components_about_07ab36f9 -->|imports| components_youtubevideos_aa83fd15
+    %% Omitted for readability: 12 nodes, 0 edges
+    class components_about_07ab36f9 ui;
+    class components_about_about_ae157118 ui;
+    class components_about_certifications_data_0b5f135f ui;
+    class components_about_certitem_301767cc ui;
+    class components_about_education_data_1c7c5b02 ui;
+    class components_about_experience_data_44fe88ea ui;
+    class components_about_educationitem_d00ea40e ui;
+    class components_about_experienceitem_9c58f725 ui;
+    class components_about_proficiencylevel_689ce232 ui;
+    class components_about_skill_categories_0ce65fd4 ui;
+    class components_about_skillcategory_0d0b0830 ui;
+    class components_about_skillitem_879b1c2f ui;
+    class components_youtubevideos_youtubevideos_3b81e8e6 ui;
+    class components_youtubevideos_gettitle_b68cdd9e ui;
+    class components_youtubevideos_getdescription_0aa55bd7 ui;
+    class components_youtubevideos_formatdate_acfc1dfe ui;
+    class components_youtubevideos_getyoutubeid_ee45af7a ui;
+    class components_youtubevideos_aa83fd15 ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>SkillItem</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>SkillItem node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>CertItem</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CertItem node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>EducationItem</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>EducationItem node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>ExperienceItem</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ExperienceItem node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>ProficiencyLevel</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ProficiencyLevel node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>SkillCategory</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>SkillCategory node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>TabId</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>TabId node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>ApiResponse</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ApiResponse node in components/YouTubeVideos.tsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>VideoItem</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>VideoItem node in components/YouTubeVideos.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>About()</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>about.tsx</code><br><small style="color:var(--muted)">pages/about.tsx</small><br><code>Home()</code><br><small style="color:var(--muted)">pages/index.tsx</small><br><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td><code>YouTubeVideos()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td>About() node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>checkScroll()</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>checkScroll() node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>handleFastForward()</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>handleFastForward() node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>handleRewind()</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>handleRewind() node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>formatDate()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>YouTubeVideos()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>formatDate() node in components/YouTubeVideos.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>getDescription()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>YouTubeVideos()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>getDescription() node in components/YouTubeVideos.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>getTitle()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>YouTubeVideos()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>getTitle() node in components/YouTubeVideos.tsx.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>getYouTubeId()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>YouTubeVideos()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>getYouTubeId() node in components/YouTubeVideos.tsx.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>YouTubeVideos()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>About()</code><br><small style="color:var(--muted)">components/About.tsx</small><br><code>About.tsx</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><code>formatDate()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small><br><code>getDescription()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small><br><code>getTitle()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small><br>+1 more</td>
+  <td>YouTubeVideos() node in components/YouTubeVideos.tsx.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>loadVideos()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>loadVideos() node in components/YouTubeVideos.tsx.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>selectVideo()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>selectVideo() node in components/YouTubeVideos.tsx.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>About.tsx</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>about.tsx</code><br><small style="color:var(--muted)">pages/about.tsx</small><br><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small><br><code>YouTubeVideos()</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small><br><code>YouTubeVideos.tsx</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td>Module file in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>CERTIFICATIONS_DATA</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CERTIFICATIONS_DATA node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>EDUCATION_DATA</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>EDUCATION_DATA node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>EXPERIENCE_DATA</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>EXPERIENCE_DATA node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>icons</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>icons node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>SKILL_CATEGORIES</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>SKILL_CATEGORIES node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>skillProgressTargets</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>skillProgressTargets node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>tabs</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>tabs node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>timelineIcons</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>timelineIcons node in components/About.tsx.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>YouTubeVideos.tsx</code><br><small style="color:var(--muted)">components/YouTubeVideos.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>About.tsx</code><br><small style="color:var(--muted)">components/About.tsx</small></td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in components/YouTubeVideos.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>components/About.tsx</code></td><td>20 nodes</td></tr>
+<tr><td><code>components/YouTubeVideos.tsx</code></td><td>10 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x28, calls x5, imports x1, imports x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 5. Pages Components Portfolio ====== -->
+<h2 id="pages-components-portfolio">5. Pages Components Portfolio</h2>
+<p>Pages Components Portfolio groups implementation around pages, components, portfolio, slugtsx, mostly in pages/portfolio/[slug].tsx, lib/projects.ts, components/Footer.tsx. This section covers 24 nodes and 65 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Pages Components Portfolio (24 nodes, 65 edges)
+    subgraph pages_components_portfolio_External_generated_6096a837["External / generated"]
+        ref_next_link_5296bfec("ref_next_link")
+        ref_next_head_15d4fa72("ref_next_head")
+    end
+    subgraph pages_components_portfolio_lib_projects_ts_92ebcb33["lib/projects.ts"]
+        lib_projects_projects_da9910ca("projects<br/><small>lib/projects.ts</small>")
+        lib_projects_3a66aec0("projects.ts")
+    end
+    subgraph pages_components_portfolio_pages_about_tsx_dda1d263["pages/about.tsx"]
+        pages_about_dae2e182("about.tsx")
+        pages_about_aboutpage_8a9e9226("AboutPage()<br/><small>pages/about.tsx</small>")
+    end
+    subgraph pages_components_portfolio_pages_contact_tsx_e27c81b8["pages/contact.tsx"]
+        pages_contact_917dd081("contact.tsx")
+        pages_contact_contactpage_56926d9c("ContactPage()<br/><small>pages/contact.tsx</small>")
+    end
+    subgraph pages_components_portfolio_pages_portfolio_slug_eaf0e85a["pages/portfolio/[slug].tsx"]
+        pages_portfolio_slug_a0a0c0a9("[slug].tsx")
+        pages_portfolio_slug_projectpage_13d01e96("ProjectPage()<br/><small>pages/portfolio/[slug].tsx</small>")
+    end
+    subgraph pages_components_portfolio_pages_portfolio_index_6f24e98b["pages/portfolio/index.tsx"]
+        pages_portfolio_index_7d53480d("index.tsx")
+        pages_portfolio_index_portfoliopage_f21e2f1f("PortfolioPage()<br/><small>pages/portfolio/index.tsx</small>")
+    end
+    subgraph pages_components_portfolio_pages_services_tsx_68c93061["pages/services.tsx"]
+        pages_services_2c4d5a90("services.tsx")
+        pages_services_servicespage_434585ee("ServicesPage()<br/><small>pages/services.tsx</small>")
+    end
+    components_footer_footer_24618515("Footer()<br/><small>components/Footer.tsx</small>")
+    components_navbar_navbar_17342590("Navbar()<br/><small>components/Navbar.tsx</small>")
+    components_portfolio_3cd64beb("Portfolio.tsx")
+    components_revealobserver_revealobserver_5a3ee41e("RevealObserver()<br/><small>components/RevealObserver.tsx</small>")
+    pages_about_aboutpage_8a9e9226 -->|calls| components_revealobserver_revealobserver_5a3ee41e
+    pages_about_aboutpage_8a9e9226 -->|calls| components_navbar_navbar_17342590
+    pages_about_aboutpage_8a9e9226 -->|calls| components_footer_footer_24618515
+    pages_contact_contactpage_56926d9c -->|calls| components_revealobserver_revealobserver_5a3ee41e
+    pages_contact_contactpage_56926d9c -->|calls| components_navbar_navbar_17342590
+    pages_contact_contactpage_56926d9c -->|calls| components_footer_footer_24618515
+    pages_portfolio_index_portfoliopage_f21e2f1f -->|calls| components_revealobserver_revealobserver_5a3ee41e
+    pages_portfolio_index_portfoliopage_f21e2f1f -->|calls| components_navbar_navbar_17342590
+    pages_portfolio_index_portfoliopage_f21e2f1f -->|calls| components_footer_footer_24618515
+    pages_portfolio_slug_projectpage_13d01e96 -->|calls| components_footer_footer_24618515
+    pages_portfolio_slug_projectpage_13d01e96 -->|calls| components_revealobserver_revealobserver_5a3ee41e
+    pages_portfolio_slug_projectpage_13d01e96 -->|calls| components_navbar_navbar_17342590
+    pages_services_servicespage_434585ee -->|calls| components_revealobserver_revealobserver_5a3ee41e
+    pages_services_servicespage_434585ee -->|calls| components_navbar_navbar_17342590
+    pages_services_servicespage_434585ee -->|calls| components_footer_footer_24618515
+    components_portfolio_3cd64beb -->|imports| lib_projects_projects_da9910ca
+    components_portfolio_3cd64beb -->|imports| ref_next_link_5296bfec
+    components_portfolio_3cd64beb -->|imports| lib_projects_3a66aec0
+    pages_about_dae2e182 -->|imports| components_navbar_navbar_17342590
+    pages_about_dae2e182 -->|imports| components_footer_footer_24618515
+    pages_about_dae2e182 -->|imports| components_revealobserver_revealobserver_5a3ee41e
+    pages_about_dae2e182 -->|imports| ref_next_head_15d4fa72
+    pages_contact_917dd081 -->|imports| components_navbar_navbar_17342590
+    pages_contact_917dd081 -->|imports| components_footer_footer_24618515
+    %% Omitted for readability: 6 nodes, 18 edges
+    class ref_next_link_5296bfec function;
+    class ref_next_head_15d4fa72 function;
+    class lib_projects_projects_da9910ca function;
+    class lib_projects_3a66aec0 module;
+    class pages_about_dae2e182 ui;
+    class pages_about_aboutpage_8a9e9226 ui;
+    class pages_contact_917dd081 ui;
+    class pages_contact_contactpage_56926d9c ui;
+    class pages_portfolio_slug_a0a0c0a9 ui;
+    class pages_portfolio_slug_projectpage_13d01e96 ui;
+    class pages_portfolio_index_7d53480d ui;
+    class pages_portfolio_index_portfoliopage_f21e2f1f ui;
+    class pages_services_2c4d5a90 ui;
+    class pages_services_servicespage_434585ee ui;
+    class components_footer_footer_24618515 ui;
+    class components_navbar_navbar_17342590 ui;
+    class components_portfolio_3cd64beb ui;
+    class components_revealobserver_revealobserver_5a3ee41e ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>Project</code><br><small style="color:var(--muted)">lib/projects.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Project node in lib/projects.ts.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small><br><code>about.tsx</code><br><small style="color:var(--muted)">pages/about.tsx</small><br><code>AboutPage()</code><br><small style="color:var(--muted)">pages/about.tsx</small><br>+9 more</td>
+  <td>No direct outbound edge</td>
+  <td>Footer() node in components/Footer.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>Navbar()</code><br><small style="color:var(--muted)">components/Navbar.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small><br><code>about.tsx</code><br><small style="color:var(--muted)">pages/about.tsx</small><br><code>AboutPage()</code><br><small style="color:var(--muted)">pages/about.tsx</small><br>+9 more</td>
+  <td><code>useTheme()</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td>Navbar() node in components/Navbar.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>handleLinkClick()</code><br><small style="color:var(--muted)">components/Navbar.tsx</small></td>
+  <td><span class="tag tag-cmd">Entry</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>handleLinkClick() node in components/Navbar.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>RevealObserver()</code><br><small style="color:var(--muted)">components/RevealObserver.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small><br><code>about.tsx</code><br><small style="color:var(--muted)">pages/about.tsx</small><br><code>AboutPage()</code><br><small style="color:var(--muted)">pages/about.tsx</small><br>+7 more</td>
+  <td>No direct outbound edge</td>
+  <td>RevealObserver() node in components/RevealObserver.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>AboutPage()</code><br><small style="color:var(--muted)">pages/about.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br><code>Navbar()</code><br><small style="color:var(--muted)">components/Navbar.tsx</small><br><code>RevealObserver()</code><br><small style="color:var(--muted)">components/RevealObserver.tsx</small></td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>ContactPage()</code><br><small style="color:var(--muted)">pages/contact.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br><code>Navbar()</code><br><small style="color:var(--muted)">components/Navbar.tsx</small><br><code>RevealObserver()</code><br><small style="color:var(--muted)">components/RevealObserver.tsx</small></td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>PortfolioPage()</code><br><small style="color:var(--muted)">pages/portfolio/index.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br><code>Navbar()</code><br><small style="color:var(--muted)">components/Navbar.tsx</small><br><code>RevealObserver()</code><br><small style="color:var(--muted)">components/RevealObserver.tsx</small></td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>getStaticPaths()</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>getStaticPaths() node in pages/portfolio/[slug].tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>getStaticProps()</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>getStaticProps() node in pages/portfolio/[slug].tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>ProjectPage()</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br><code>Navbar()</code><br><small style="color:var(--muted)">components/Navbar.tsx</small><br><code>RevealObserver()</code><br><small style="color:var(--muted)">components/RevealObserver.tsx</small></td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>ServicesPage()</code><br><small style="color:var(--muted)">pages/services.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br><code>Navbar()</code><br><small style="color:var(--muted)">components/Navbar.tsx</small><br><code>RevealObserver()</code><br><small style="color:var(--muted)">components/RevealObserver.tsx</small></td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>Footer.tsx</code><br><small style="color:var(--muted)">components/Footer.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small><br><code>about.tsx</code><br><small style="color:var(--muted)">pages/about.tsx</small><br><code>contact.tsx</code><br><small style="color:var(--muted)">pages/contact.tsx</small><br>+3 more</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in components/Footer.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>Portfolio.tsx</code><br><small style="color:var(--muted)">components/Portfolio.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>index.tsx</code><br><small style="color:var(--muted)">pages/portfolio/index.tsx</small><br><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td><code>projects</code><br><small style="color:var(--muted)">lib/projects.ts</small><br><code>projects.ts</code><br><small style="color:var(--muted)">lib/projects.ts</small><br><code>ref_next_link</code></td>
+  <td>Module file in components/Portfolio.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>RevealObserver.tsx</code><br><small style="color:var(--muted)">components/RevealObserver.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small><br><code>about.tsx</code><br><small style="color:var(--muted)">pages/about.tsx</small><br><code>contact.tsx</code><br><small style="color:var(--muted)">pages/contact.tsx</small><br>+2 more</td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in components/RevealObserver.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>projects.ts</code><br><small style="color:var(--muted)">lib/projects.ts</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small><br><code>Portfolio.tsx</code><br><small style="color:var(--muted)">components/Portfolio.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in lib/projects.ts.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>projects</code><br><small style="color:var(--muted)">lib/projects.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small><br><code>Portfolio.tsx</code><br><small style="color:var(--muted)">components/Portfolio.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>projects node in lib/projects.ts.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>about.tsx</code><br><small style="color:var(--muted)">pages/about.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>About()</code><br><small style="color:var(--muted)">components/About.tsx</small><br><code>About.tsx</code><br><small style="color:var(--muted)">components/About.tsx</small><br><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br>+6 more</td>
+  <td>Module file in pages/about.tsx.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>contact.tsx</code><br><small style="color:var(--muted)">pages/contact.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Contact()</code><br><small style="color:var(--muted)">components/Contact.tsx</small><br><code>Contact.tsx</code><br><small style="color:var(--muted)">components/Contact.tsx</small><br><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br>+6 more</td>
+  <td>Module file in pages/contact.tsx.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>portfolio/index.tsx</code><br><small style="color:var(--muted)">pages/portfolio/index.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br><code>Footer.tsx</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br><code>Navbar()</code><br><small style="color:var(--muted)">components/Navbar.tsx</small><br>+6 more</td>
+  <td>Module file in pages/portfolio/index.tsx.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br><code>Footer.tsx</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br><code>Navbar()</code><br><small style="color:var(--muted)">components/Navbar.tsx</small><br>+9 more</td>
+  <td>Module file in pages/portfolio/[slug].tsx.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>services.tsx</code><br><small style="color:var(--muted)">pages/services.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br><code>Footer.tsx</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br><code>Navbar()</code><br><small style="color:var(--muted)">components/Navbar.tsx</small><br>+6 more</td>
+  <td>Module file in pages/services.tsx.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>ref_next_head</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small><br><code>about.tsx</code><br><small style="color:var(--muted)">pages/about.tsx</small><br><code>contact.tsx</code><br><small style="color:var(--muted)">pages/contact.tsx</small><br>+3 more</td>
+  <td>No direct outbound edge</td>
+  <td>ref_next_head node in project.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>ref_next_link</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small><br><code>Portfolio.tsx</code><br><small style="color:var(--muted)">components/Portfolio.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>ref_next_link node in project.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>pages/portfolio/[slug].tsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>lib/projects.ts</code></td><td>3 nodes</td></tr>
+<tr><td><code>components/Footer.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>components/Navbar.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>components/RevealObserver.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>pages/about.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>pages/contact.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>pages/portfolio/index.tsx</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x20, imports x18, calls x15, contains x12. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 6. Components Themecontexttsx Marqueetsx ====== -->
+<h2 id="components-themecontexttsx-marqueetsx">6. Components Themecontexttsx Marqueetsx</h2>
+<p>Components Themecontexttsx Marqueetsx groups implementation around components, themecontexttsx, marqueetsx, snowfalltsx, mostly in components/ThemeContext.tsx, components/Marquee.tsx, components/Snowfall.tsx. This section covers 19 nodes and 29 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Components Themecontexttsx Marqueetsx (19 nodes, 29 edges)
+    subgraph components_themecontexttsx_marqueetsx_components_5725f9c5["components/ThemeContext.tsx"]
+        components_themecontext_usetheme_64806f6e("useTheme()<br/><small>components/ThemeContext.tsx</small>")
+        components_themecontext_themeprovider_e492aa71("ThemeProvider()<br/><small>components/ThemeContext.tsx</small>")
+        components_themecontext_dc2b7daf("ThemeContext.tsx")
+        components_themecontext_theme_601835a5("Theme<br/><small>components/ThemeContext.tsx</small>")
+        components_themecontext_themecontext_1e72c8f8("ThemeContext<br/><small>components/ThemeContext.tsx</small>")
+        components_themecontext_themecontextvalue_61025c1d("ThemeContextValue<br/><small>components/ThemeContext.tsx</small>")
+    end
+    subgraph components_themecontexttsx_marqueetsx_External_g_7a354ba2["External / generated"]
+        ref_next_app_0440ced8("ref_next_app")
+        ref_stylesheet_styles_globals_css_45c84f54("ref:stylesheet:styles/globals.css")
+        ref_vercel_analytics_next_faaf3620("ref_vercel_analytics_next")
+    end
+    subgraph components_themecontexttsx_marqueetsx_components_2db46e50["components/Marquee.tsx"]
+        components_marquee_663c4444("Marquee.tsx")
+        components_marquee_marquee_847b3937("Marquee()<br/><small>components/Marquee.tsx</small>")
+        components_marquee_marquee_renderitems_fb299557b_7381618e("renderItems()<br/><small>components/Marquee.tsx</small>")
+    end
+    subgraph components_themecontexttsx_marqueetsx_components_172433bb["components/Snowfall.tsx"]
+        components_snowfall_snowfall_ef993804("Snowfall()<br/><small>components/Snowfall.tsx</small>")
+        components_snowfall_deaedde5("Snowfall.tsx")
+    end
+    subgraph components_themecontexttsx_marqueetsx_pages_app_3c58bd12["pages/_app.tsx"]
+        pages_app_577f275f("_app.tsx")
+        pages_app_app_5302faf9("App()<br/><small>pages/_app.tsx</small>")
+    end
+    components_navbar_e1b10bb0("Navbar.tsx")
+    ref_react_47bfb9fb("react<br/><small>package.json</small>")
+    components_marquee_marquee_847b3937 -->|calls| components_themecontext_usetheme_64806f6e
+    pages_app_app_5302faf9 -->|calls| components_themecontext_themeprovider_e492aa71
+    pages_app_app_5302faf9 -->|calls| components_marquee_marquee_847b3937
+    pages_app_app_5302faf9 -->|calls| components_snowfall_snowfall_ef993804
+    components_marquee_663c4444 -->|imports| components_themecontext_usetheme_64806f6e
+    components_marquee_663c4444 -->|imports| components_themecontext_dc2b7daf
+    components_navbar_e1b10bb0 -->|imports| components_themecontext_usetheme_64806f6e
+    components_navbar_e1b10bb0 -->|imports| ref_react_47bfb9fb
+    components_navbar_e1b10bb0 -->|imports| components_themecontext_dc2b7daf
+    components_themecontext_dc2b7daf -->|imports| ref_react_47bfb9fb
+    pages_app_577f275f -->|imports| components_themecontext_themeprovider_e492aa71
+    pages_app_577f275f -->|imports| components_snowfall_snowfall_ef993804
+    pages_app_577f275f -->|imports| components_marquee_marquee_847b3937
+    pages_app_577f275f -->|imports| ref_next_app_0440ced8
+    pages_app_577f275f -->|imports| ref_stylesheet_styles_globals_css_45c84f54
+    pages_app_577f275f -->|imports| components_themecontext_dc2b7daf
+    pages_app_577f275f -->|imports| components_snowfall_deaedde5
+    pages_app_577f275f -->|imports| components_marquee_663c4444
+    pages_app_577f275f -->|imports| ref_vercel_analytics_next_faaf3620
+    %% Omitted for readability: 1 nodes, 0 edges
+    class components_themecontext_usetheme_64806f6e ui;
+    class components_themecontext_themeprovider_e492aa71 ui;
+    class components_themecontext_dc2b7daf ui;
+    class components_themecontext_theme_601835a5 ui;
+    class components_themecontext_themecontext_1e72c8f8 ui;
+    class components_themecontext_themecontextvalue_61025c1d ui;
+    class ref_next_app_0440ced8 function;
+    class ref_stylesheet_styles_globals_css_45c84f54 function;
+    class ref_vercel_analytics_next_faaf3620 function;
+    class components_marquee_663c4444 ui;
+    class components_marquee_marquee_847b3937 ui;
+    class components_marquee_marquee_renderitems_fb299557b_7381618e ui;
+    class components_snowfall_snowfall_ef993804 ui;
+    class components_snowfall_deaedde5 ui;
+    class pages_app_577f275f ui;
+    class pages_app_app_5302faf9 ui;
+    class components_navbar_e1b10bb0 ui;
+    class ref_react_47bfb9fb function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>ThemeContextValue</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ThemeContextValue node in components/ThemeContext.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>Theme</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Theme node in components/ThemeContext.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>Marquee()</code><br><small style="color:var(--muted)">components/Marquee.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>_app.tsx</code><br><small style="color:var(--muted)">pages/_app.tsx</small><br><code>App()</code><br><small style="color:var(--muted)">pages/_app.tsx</small></td>
+  <td><code>useTheme()</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td>Marquee() node in components/Marquee.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>renderItems()</code><br><small style="color:var(--muted)">components/Marquee.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>renderItems() node in components/Marquee.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>Snowfall()</code><br><small style="color:var(--muted)">components/Snowfall.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>_app.tsx</code><br><small style="color:var(--muted)">pages/_app.tsx</small><br><code>App()</code><br><small style="color:var(--muted)">pages/_app.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Snowfall() node in components/Snowfall.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>ThemeProvider()</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>_app.tsx</code><br><small style="color:var(--muted)">pages/_app.tsx</small><br><code>App()</code><br><small style="color:var(--muted)">pages/_app.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>ThemeProvider() node in components/ThemeContext.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>toggleTheme()</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>toggleTheme() node in components/ThemeContext.tsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>useTheme()</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Marquee()</code><br><small style="color:var(--muted)">components/Marquee.tsx</small><br><code>Marquee.tsx</code><br><small style="color:var(--muted)">components/Marquee.tsx</small><br><code>Navbar()</code><br><small style="color:var(--muted)">components/Navbar.tsx</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>useTheme() node in components/ThemeContext.tsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>App()</code><br><small style="color:var(--muted)">pages/_app.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Marquee()</code><br><small style="color:var(--muted)">components/Marquee.tsx</small><br><code>Snowfall()</code><br><small style="color:var(--muted)">components/Snowfall.tsx</small><br><code>ThemeProvider()</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td>App() node in pages/_app.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>Marquee.tsx</code><br><small style="color:var(--muted)">components/Marquee.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>_app.tsx</code><br><small style="color:var(--muted)">pages/_app.tsx</small></td>
+  <td><code>ThemeContext.tsx</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small><br><code>useTheme()</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td>Module file in components/Marquee.tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>Navbar.tsx</code><br><small style="color:var(--muted)">components/Navbar.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>[slug].tsx</code><br><small style="color:var(--muted)">pages/portfolio/[slug].tsx</small><br><code>about.tsx</code><br><small style="color:var(--muted)">pages/about.tsx</small><br><code>contact.tsx</code><br><small style="color:var(--muted)">pages/contact.tsx</small><br>+3 more</td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small><br><code>ThemeContext.tsx</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small><br><code>useTheme()</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td>Module file in components/Navbar.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>Snowfall.tsx</code><br><small style="color:var(--muted)">components/Snowfall.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>_app.tsx</code><br><small style="color:var(--muted)">pages/_app.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in components/Snowfall.tsx.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>ThemeContext.tsx</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>_app.tsx</code><br><small style="color:var(--muted)">pages/_app.tsx</small><br><code>Marquee.tsx</code><br><small style="color:var(--muted)">components/Marquee.tsx</small><br><code>Navbar.tsx</code><br><small style="color:var(--muted)">components/Navbar.tsx</small></td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in components/ThemeContext.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>ThemeContext</code><br><small style="color:var(--muted)">components/ThemeContext.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ThemeContext node in components/ThemeContext.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>_app.tsx</code><br><small style="color:var(--muted)">pages/_app.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Marquee()</code><br><small style="color:var(--muted)">components/Marquee.tsx</small><br><code>Marquee.tsx</code><br><small style="color:var(--muted)">components/Marquee.tsx</small><br><code>ref:stylesheet:styles/globals.css</code><br>+6 more</td>
+  <td>Module file in pages/_app.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>About.tsx</code><br><small style="color:var(--muted)">components/About.tsx</small><br><code>Contact.tsx</code><br><small style="color:var(--muted)">components/Contact.tsx</small><br><code>Hero.tsx</code><br><small style="color:var(--muted)">components/Hero.tsx</small><br>+8 more</td>
+  <td>No direct outbound edge</td>
+  <td>react node in package.json.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>ref:stylesheet:styles/globals.css</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>_app.tsx</code><br><small style="color:var(--muted)">pages/_app.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>ref:stylesheet:styles/globals.css node in project.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>ref_next_app</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>_app.tsx</code><br><small style="color:var(--muted)">pages/_app.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>ref_next_app node in project.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>ref_vercel_analytics_next</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>_app.tsx</code><br><small style="color:var(--muted)">pages/_app.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Orchestrates analysis and returns structured documentation data.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>components/ThemeContext.tsx</code></td><td>7 nodes</td></tr>
+<tr><td><code>components/Marquee.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>components/Snowfall.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>pages/_app.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>components/Navbar.tsx</code></td><td>1 nodes</td></tr>
+<tr><td><code>package.json</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x10, imports x10, imports x5, calls x4. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 7. Components Contacttsx Toolscarouseltsx ====== -->
+<h2 id="components-contacttsx-toolscarouseltsx">7. Components Contacttsx Toolscarouseltsx</h2>
+<p>Components Contacttsx Toolscarouseltsx groups implementation around components, contacttsx, toolscarouseltsx, servicestsx, mostly in components/Contact.tsx, components/ToolsCarousel.tsx, components/Services.tsx. This section covers 17 nodes and 24 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Components Contacttsx Toolscarouseltsx (17 nodes, 24 edges)
+    subgraph components_contacttsx_toolscarouseltsx_component_93ea4ee2["components/Contact.tsx"]
+        components_contact_contact_handlesubmit_1b1d0577_b2c9d0b3("handleSubmit()<br/><small>components/Contact.tsx</small>")
+        components_contact_contact_validateform_c67791e4_6aacd1fb("validateForm()<br/><small>components/Contact.tsx</small>")
+        components_contact_contact_e391450f("Contact()<br/><small>components/Contact.tsx</small>")
+        components_contact_edbdb882("Contact.tsx")
+        components_contact_formdata_7fc0716e("FormData<br/><small>components/Contact.tsx</small>")
+        components_contact_formerrors_e32c9b17("FormErrors<br/><small>components/Contact.tsx</small>")
+        components_contact_contact_handlechange_a6ec0668_e5bbeda0("handleChange()<br/><small>components/Contact.tsx</small>")
+    end
+    subgraph components_contacttsx_toolscarouseltsx_component_ea20c8ab["components/ToolsCarousel.tsx"]
+        components_toolscarousel_toolscarousel_a95c5dd2("ToolsCarousel()<br/><small>components/ToolsCarousel.tsx</small>")
+        components_toolscarousel_e9aed65f("ToolsCarousel.tsx")
+        components_toolscarousel_toolitem_0f048575("ToolItem<br/><small>components/ToolsCarousel.tsx</small>")
+        components_toolscarousel_toolslist_76e7cd4c("toolsList<br/><small>components/ToolsCarousel.tsx</small>")
+    end
+    subgraph components_contacttsx_toolscarouseltsx_component_11ba72b9["components/Services.tsx"]
+        components_services_services_5cbd58404686_c490111f("Services()<br/><small>components/Services.tsx</small>")
+        components_services_043329bf("Services.tsx")
+        components_services_services_90026449("services<br/><small>components/Services.tsx</small>")
+    end
+    subgraph components_contacttsx_toolscarouseltsx_pages_ind_f59462f8["pages/index.tsx"]
+        pages_index_fc3186c6("index.tsx")
+        pages_index_home_a8168ab1("Home()<br/><small>pages/index.tsx</small>")
+    end
+    components_portfolio_portfolio_be13cda8("Portfolio()<br/><small>components/Portfolio.tsx</small>")
+    components_contact_contact_handlesubmit_1b1d0577_b2c9d0b3 -->|calls| components_contact_contact_validateform_c67791e4_6aacd1fb
+    pages_index_home_a8168ab1 -->|calls| components_toolscarousel_toolscarousel_a95c5dd2
+    pages_index_home_a8168ab1 -->|calls| components_services_services_5cbd58404686_c490111f
+    pages_index_home_a8168ab1 -->|calls| components_portfolio_portfolio_be13cda8
+    pages_index_home_a8168ab1 -->|calls| components_contact_contact_e391450f
+    pages_index_fc3186c6 -->|imports| components_contact_contact_e391450f
+    pages_index_fc3186c6 -->|imports| components_toolscarousel_toolscarousel_a95c5dd2
+    pages_index_fc3186c6 -->|imports| components_services_services_5cbd58404686_c490111f
+    pages_index_fc3186c6 -->|imports| components_portfolio_portfolio_be13cda8
+    pages_index_fc3186c6 -->|imports| components_contact_edbdb882
+    pages_index_fc3186c6 -->|imports| components_toolscarousel_e9aed65f
+    pages_index_fc3186c6 -->|imports| components_services_043329bf
+    class components_contact_contact_handlesubmit_1b1d0577_b2c9d0b3 ui;
+    class components_contact_contact_validateform_c67791e4_6aacd1fb ui;
+    class components_contact_contact_e391450f ui;
+    class components_contact_edbdb882 ui;
+    class components_contact_formdata_7fc0716e ui;
+    class components_contact_formerrors_e32c9b17 ui;
+    class components_contact_contact_handlechange_a6ec0668_e5bbeda0 ui;
+    class components_toolscarousel_toolscarousel_a95c5dd2 ui;
+    class components_toolscarousel_e9aed65f ui;
+    class components_toolscarousel_toolitem_0f048575 ui;
+    class components_toolscarousel_toolslist_76e7cd4c ui;
+    class components_services_services_5cbd58404686_c490111f ui;
+    class components_services_043329bf ui;
+    class components_services_services_90026449 ui;
+    class pages_index_fc3186c6 ui;
+    class pages_index_home_a8168ab1 ui;
+    class components_portfolio_portfolio_be13cda8 ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>FormData</code><br><small style="color:var(--muted)">components/Contact.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>FormData node in components/Contact.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>FormErrors</code><br><small style="color:var(--muted)">components/Contact.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>FormErrors node in components/Contact.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>ToolItem</code><br><small style="color:var(--muted)">components/ToolsCarousel.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ToolItem node in components/ToolsCarousel.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>Contact()</code><br><small style="color:var(--muted)">components/Contact.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>contact.tsx</code><br><small style="color:var(--muted)">pages/contact.tsx</small><br><code>Home()</code><br><small style="color:var(--muted)">pages/index.tsx</small><br><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Contact() node in components/Contact.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>handleChange()</code><br><small style="color:var(--muted)">components/Contact.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>handleChange() node in components/Contact.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>handleSubmit()</code><br><small style="color:var(--muted)">components/Contact.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>validateForm()</code><br><small style="color:var(--muted)">components/Contact.tsx</small></td>
+  <td>handleSubmit() node in components/Contact.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>validateForm()</code><br><small style="color:var(--muted)">components/Contact.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>handleSubmit()</code><br><small style="color:var(--muted)">components/Contact.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>validateForm() node in components/Contact.tsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>Portfolio()</code><br><small style="color:var(--muted)">components/Portfolio.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Home()</code><br><small style="color:var(--muted)">pages/index.tsx</small><br><code>index.tsx</code><br><small style="color:var(--muted)">pages/portfolio/index.tsx</small><br><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Portfolio() node in components/Portfolio.tsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>Services()</code><br><small style="color:var(--muted)">components/Services.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Home()</code><br><small style="color:var(--muted)">pages/index.tsx</small><br><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small><br><code>services.tsx</code><br><small style="color:var(--muted)">pages/services.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Services() node in components/Services.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>ToolsCarousel()</code><br><small style="color:var(--muted)">components/ToolsCarousel.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Home()</code><br><small style="color:var(--muted)">pages/index.tsx</small><br><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>ToolsCarousel() node in components/ToolsCarousel.tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>Home()</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>About()</code><br><small style="color:var(--muted)">components/About.tsx</small><br><code>Contact()</code><br><small style="color:var(--muted)">components/Contact.tsx</small><br><code>Footer()</code><br><small style="color:var(--muted)">components/Footer.tsx</small><br>+5 more</td>
+  <td>Home() node in pages/index.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>Contact.tsx</code><br><small style="color:var(--muted)">components/Contact.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>contact.tsx</code><br><small style="color:var(--muted)">pages/contact.tsx</small><br><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in components/Contact.tsx.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>Services.tsx</code><br><small style="color:var(--muted)">components/Services.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small><br><code>services.tsx</code><br><small style="color:var(--muted)">pages/services.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in components/Services.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>services</code><br><small style="color:var(--muted)">components/Services.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>services node in components/Services.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>ToolsCarousel.tsx</code><br><small style="color:var(--muted)">components/ToolsCarousel.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in components/ToolsCarousel.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>toolsList</code><br><small style="color:var(--muted)">components/ToolsCarousel.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>toolsList node in components/ToolsCarousel.tsx.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>pages/index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>About()</code><br><small style="color:var(--muted)">components/About.tsx</small><br><code>About.tsx</code><br><small style="color:var(--muted)">components/About.tsx</small><br><code>Contact()</code><br><small style="color:var(--muted)">components/Contact.tsx</small><br>+16 more</td>
+  <td>Module file in pages/index.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>components/Contact.tsx</code></td><td>7 nodes</td></tr>
+<tr><td><code>components/ToolsCarousel.tsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>components/Services.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>pages/index.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>components/Portfolio.tsx</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x12, calls x5, imports x4, imports x3. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 8. Components Herotsx Statstsx ====== -->
+<h2 id="components-herotsx-statstsx">8. Components Herotsx Statstsx</h2>
+<p>Components Herotsx Statstsx groups implementation around components, herotsx, statstsx, stats, mostly in components/Hero.tsx, components/Stats.tsx. This section covers 10 nodes and 15 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Components Herotsx Statstsx (10 nodes, 15 edges)
+    subgraph components_herotsx_statstsx_components_Hero_tsx_12cb8fdf["components/Hero.tsx"]
+        components_hero_hero_f1ff9ed3("Hero()<br/><small>components/Hero.tsx</small>")
+        components_hero_d261918c("Hero.tsx")
+        components_hero_countchars_dd4889ad("countChars()<br/><small>components/Hero.tsx</small>")
+        components_hero_rendersegments_8b441525("renderSegments()<br/><small>components/Hero.tsx</small>")
+        components_hero_segment_84dc00b9("Segment<br/><small>components/Hero.tsx</small>")
+        components_hero_headingvariants_a8e3e7fb("headingVariants<br/><small>components/Hero.tsx</small>")
+    end
+    subgraph components_herotsx_statstsx_components_Stats_tsx_8d6332bf["components/Stats.tsx"]
+        components_stats_stats_53b64d89("Stats()<br/><small>components/Stats.tsx</small>")
+        components_stats_bc7ac193("Stats.tsx")
+        components_stats_stats_data_43217ba7("STATS_DATA<br/><small>components/Stats.tsx</small>")
+        components_stats_statconfig_3162494d("StatConfig<br/><small>components/Stats.tsx</small>")
+    end
+    components_hero_countchars_dd4889ad -->|calls| components_hero_countchars_dd4889ad
+    components_hero_hero_f1ff9ed3 -->|calls| components_hero_countchars_dd4889ad
+    components_hero_hero_f1ff9ed3 -->|calls| components_hero_rendersegments_8b441525
+    components_hero_hero_f1ff9ed3 -->|calls| components_stats_stats_53b64d89
+    components_hero_rendersegments_8b441525 -->|calls| components_hero_rendersegments_8b441525
+    components_hero_d261918c -->|imports| components_stats_stats_53b64d89
+    components_hero_d261918c -->|imports| components_stats_bc7ac193
+    class components_hero_hero_f1ff9ed3 ui;
+    class components_hero_d261918c ui;
+    class components_hero_countchars_dd4889ad ui;
+    class components_hero_rendersegments_8b441525 ui;
+    class components_hero_segment_84dc00b9 ui;
+    class components_hero_headingvariants_a8e3e7fb ui;
+    class components_stats_stats_53b64d89 ui;
+    class components_stats_bc7ac193 ui;
+    class components_stats_stats_data_43217ba7 ui;
+    class components_stats_statconfig_3162494d ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>Segment</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Segment node in components/Hero.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>StatConfig</code><br><small style="color:var(--muted)">components/Stats.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Reads, resolves, or persists project configuration.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>countChars()</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>countChars()</code><br><small style="color:var(--muted)">components/Hero.tsx</small><br><code>Hero()</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td><code>countChars()</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td>countChars() node in components/Hero.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>Hero()</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Home()</code><br><small style="color:var(--muted)">pages/index.tsx</small><br><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td><code>countChars()</code><br><small style="color:var(--muted)">components/Hero.tsx</small><br><code>renderSegments()</code><br><small style="color:var(--muted)">components/Hero.tsx</small><br><code>Stats()</code><br><small style="color:var(--muted)">components/Stats.tsx</small></td>
+  <td>Hero() node in components/Hero.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>renderSegments()</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Hero()</code><br><small style="color:var(--muted)">components/Hero.tsx</small><br><code>renderSegments()</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td><code>renderSegments()</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td>renderSegments() node in components/Hero.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>Stats()</code><br><small style="color:var(--muted)">components/Stats.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Hero()</code><br><small style="color:var(--muted)">components/Hero.tsx</small><br><code>Hero.tsx</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Stats() node in components/Stats.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>Hero.tsx</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>index.tsx</code><br><small style="color:var(--muted)">pages/index.tsx</small></td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small><br><code>Stats()</code><br><small style="color:var(--muted)">components/Stats.tsx</small><br><code>Stats.tsx</code><br><small style="color:var(--muted)">components/Stats.tsx</small></td>
+  <td>Module file in components/Hero.tsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>headingVariants</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>headingVariants node in components/Hero.tsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>Stats.tsx</code><br><small style="color:var(--muted)">components/Stats.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Hero.tsx</code><br><small style="color:var(--muted)">components/Hero.tsx</small></td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in components/Stats.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>STATS_DATA</code><br><small style="color:var(--muted)">components/Stats.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>STATS_DATA node in components/Stats.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>components/Hero.tsx</code></td><td>6 nodes</td></tr>
+<tr><td><code>components/Stats.tsx</code></td><td>4 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x8, calls x5, imports x1, imports x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 9. Documenttsx Document Pages ====== -->
+<h2 id="documenttsx-document-pages">9. Documenttsx Document Pages</h2>
+<p>Documenttsx Document Pages groups implementation around documenttsx, document, pages, ref, mostly in pages/_document.tsx. This section covers 3 nodes and 2 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Documenttsx Document Pages (3 nodes, 2 edges)
+    subgraph documenttsx_document_pages_pages_document_tsx_b9e3ae6e["pages/_document.tsx"]
+        pages_document_87633b33("_document.tsx")
+        pages_document_document_2202522d("Document()<br/><small>pages/_document.tsx</small>")
+    end
+    ref_next_document_47a32a4f("ref_next_document")
+    pages_document_87633b33 -->|imports| ref_next_document_47a32a4f
+    class pages_document_87633b33 ui;
+    class pages_document_document_2202522d ui;
+    class ref_next_document_47a32a4f function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>Document()</code><br><small style="color:var(--muted)">pages/_document.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Document() node in pages/_document.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>_document.tsx</code><br><small style="color:var(--muted)">pages/_document.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>ref_next_document</code></td>
+  <td>Module file in pages/_document.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>ref_next_document</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>_document.tsx</code><br><small style="color:var(--muted)">pages/_document.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>ref_next_document node in project.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>pages/_document.tsx</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x1, contains x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 10. Nextconfigjs Next Nextconfig ====== -->
+<h2 id="nextconfigjs-next-nextconfig">10. Nextconfigjs Next Nextconfig</h2>
+<p>Nextconfigjs Next Nextconfig groups implementation around nextconfigjs, next, nextconfig, mostly in next.config.js, next. This section covers 3 nodes and 2 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Nextconfigjs Next Nextconfig (3 nodes, 2 edges)
+    subgraph nextconfigjs_next_nextconfig_next_config_js_66934f50["next.config.js"]
+        next_config_531ff3ba("next.config.js")
+        next_config_nextconfig_cf9503a0("nextConfig<br/><small>next.config.js</small>")
+    end
+    next_edee9402("next")
+    next_config_531ff3ba -->|dynamic import| next_edee9402
+    next_config_531ff3ba -->|contains| next_config_nextconfig_cf9503a0
+    class next_config_531ff3ba module;
+    class next_config_nextconfig_cf9503a0 function;
+    class next_edee9402 function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>next</code><br><small style="color:var(--muted)">next</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>next node in next.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>next.config.js</code><br><small style="color:var(--muted)">next.config.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Reads, resolves, or persists project configuration.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>nextConfig</code><br><small style="color:var(--muted)">next.config.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Reads, resolves, or persists project configuration.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>next.config.js</code></td><td>2 nodes</td></tr>
+<tr><td><code>next</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x1, dynamic import x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<h2 id="stats">Project Statistics</h2>
+
+<div class="grid">
+  <div class="card">
+    <h4>Graph</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><td>Nodes</td><td>190</td></tr>
+      <tr><td>Edges</td><td>321</td></tr>
+      <tr><td>Hyperedges</td><td>0</td></tr>
+      <tr><td>Communities</td><td>11</td></tr>
+      <tr><td>Documented Sections</td><td>9</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Edge Confidence</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><td>EXTRACTED</td><td>321</td></tr>
+      <tr><td>INFERRED</td><td>0</td></tr>
+      <tr><td>AMBIGUOUS</td><td>0</td></tr>
+    </table>
+  </div>
+</div>
+
+<div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
+  <p>.graphify — Architecture Documentation</p>
+  <p>Generated: 2026-12-08 16:12 UTC · graphify callflow-html</p>
+</div>
+
+</div><!-- .container -->
+
+<script>
+(function () {
+  const mermaidConfig = {
+    startOnLoad: false,
+    theme: 'dark',
+    securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true },
+    themeVariables: {
+      primaryColor: '#1e293b',
+      primaryTextColor: '#e2e8f0',
+      primaryBorderColor: '#38bdf8',
+      secondaryColor: '#0f172a',
+      tertiaryColor: '#334155',
+      lineColor: '#64748b',
+      textColor: '#e2e8f0',
+    }
+  };
+
+  mermaid.initialize(mermaidConfig);
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function enhanceMermaidDiagrams() {
+    document.querySelectorAll('.mermaid').forEach((container) => {
+      if (container.dataset.zoomReady === 'true') return;
+      const svg = container.querySelector('svg');
+      if (!svg) return;
+
+      container.dataset.zoomReady = 'true';
+      container.classList.add('is-enhanced');
+
+      const viewport = document.createElement('div');
+      viewport.className = 'mermaid-viewport';
+      svg.parentNode.insertBefore(viewport, svg);
+      viewport.appendChild(svg);
+
+      const toolbar = document.createElement('div');
+      toolbar.className = 'mermaid-toolbar';
+      toolbar.innerHTML = [
+        '<button type="button" data-action="zoom-out" title="Zoom out">-</button>',
+        '<span class="zoom-level" data-role="level">100%</span>',
+        '<button type="button" data-action="zoom-in" title="Zoom in">+</button>',
+        '<button type="button" data-action="fit" title="Fit width">Fit</button>',
+        '<button type="button" data-action="reset" title="Reset view">Reset</button>'
+      ].join('');
+      container.insertBefore(toolbar, viewport);
+
+      const state = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, originX: 0, originY: 0 };
+      const level = toolbar.querySelector('[data-role="level"]');
+
+      function applyTransform() {
+        svg.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+        level.textContent = `${Math.round(state.scale * 100)}%`;
+      }
+
+      function zoomBy(delta) {
+        state.scale = clamp(state.scale + delta, 0.25, 3);
+        applyTransform();
+      }
+
+      function reset() {
+        state.scale = 1;
+        state.x = 0;
+        state.y = 0;
+        applyTransform();
+      }
+
+      function fitWidth() {
+        const rawWidth = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width
+          ? svg.viewBox.baseVal.width
+          : svg.getBoundingClientRect().width / state.scale;
+        if (!rawWidth) {
+          reset();
+          return;
+        }
+        state.scale = clamp((viewport.clientWidth - 48) / rawWidth, 0.25, 1.4);
+        state.x = 0;
+        state.y = 0;
+        applyTransform();
+      }
+
+      toolbar.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === 'zoom-in') zoomBy(0.15);
+        if (action === 'zoom-out') zoomBy(-0.15);
+        if (action === 'fit') fitWidth();
+        if (action === 'reset') reset();
+      });
+
+      viewport.addEventListener('wheel', (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        zoomBy(event.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      viewport.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        state.dragging = true;
+        state.startX = event.clientX;
+        state.startY = event.clientY;
+        state.originX = state.x;
+        state.originY = state.y;
+        viewport.classList.add('is-dragging');
+        viewport.setPointerCapture(event.pointerId);
+      });
+
+      viewport.addEventListener('pointermove', (event) => {
+        if (!state.dragging) return;
+        state.x = state.originX + event.clientX - state.startX;
+        state.y = state.originY + event.clientY - state.startY;
+        applyTransform();
+      });
+
+      function endDrag(event) {
+        if (!state.dragging) return;
+        state.dragging = false;
+        viewport.classList.remove('is-dragging');
+        if (viewport.hasPointerCapture(event.pointerId)) {
+          viewport.releasePointerCapture(event.pointerId);
+        }
+      }
+
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+      applyTransform();
+    });
+  }
+
+  function renderMermaid() {
+    const result = mermaid.run
+      ? mermaid.run({ querySelector: '.mermaid' })
+      : Promise.resolve();
+    Promise.resolve(result)
+      .then(enhanceMermaidDiagrams)
+      .catch((error) => {
+        console.error('Mermaid render failed:', error);
+        enhanceMermaidDiagrams();
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderMermaid);
+  } else {
+    renderMermaid();
+  }
+})();
+</script>
+
+</body>
+</html>

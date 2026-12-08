@@ -22,6 +22,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Graphify extraction caches
+.graphify/graphify-out/cache/
+.graphify/graphify-out/.graphify_*
+
 # local env files
 .env*.local
 .env
