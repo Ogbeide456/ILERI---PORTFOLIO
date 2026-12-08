@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useRef, ReactNode } from 'react';
-import InstagramVideos from './InstagramVideos';
+import YouTubeVideos from './YouTubeVideos';
 
 type TabId = 'skills' | 'experience' | 'education' | 'certifications' | 'videos' | 'more';
 
@@ -785,7 +785,7 @@ export default function About() {
               {/* 5. VIDEOS TAB */}
               {activeTab === 'videos' && (
                 <div id="videos" className="tab-contents active-tab">
-                  <InstagramVideos />
+                  <YouTubeVideos />
                 </div>
               )}
 

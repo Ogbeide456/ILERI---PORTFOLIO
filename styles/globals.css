@@ -347,17 +347,17 @@ body {
 
 /* ── Service cards ── */
 [data-theme="light"] .service-card {
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(8px);
 }
 
 [data-theme="light"] .service-card::before {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.07) 0%, transparent 60%);
+  background: linear-gradient(135deg, rgba(0, 208, 132, 0.12) 0%, transparent 60%);
 }
 
 [data-theme="light"] .service-card:hover {
-  border-color: rgba(37, 99, 235, 0.35);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(37, 99, 235, 0.1);
+  border-color: rgba(0, 208, 132, 0.45);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 208, 132, 0.12);
 }
 
 /* ── Portfolio cards ── */
@@ -366,8 +366,8 @@ body {
 }
 
 [data-theme="light"] .portfolio-card:hover {
-  border-color: rgba(37, 99, 235, 0.35);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(37, 99, 235, 0.1);
+  border-color: rgba(0, 208, 132, 0.45);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 208, 132, 0.12);
 }
 
 [data-theme="light"] .portfolio-media {
@@ -873,6 +873,17 @@ nav ul li a:hover::after {
   min-height: clamp(80px, 14vw, 160px);
 }
 
+@media (min-width: 769px) and (max-width: 1200px) {
+  .header-text {
+    max-width: calc(100% - min(34vw, 360px) - 40px);
+  }
+
+  .header-text h1 {
+    font-size: clamp(34px, 5vw, 58px);
+    letter-spacing: -0.7px;
+  }
+}
+
 .hero-heading-reserve,
 .hero-heading-current {
   grid-area: 1 / 1;
@@ -1338,6 +1349,9 @@ button.tab-links.active-link::after,
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  transition: background-color 0.25s ease;
 }
 
 .skill-row-top {
@@ -1596,6 +1610,7 @@ img.cert-subtitle:hover,
   gap: 24px;
   flex-wrap: wrap;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .cv-info h3 {
@@ -1808,7 +1823,7 @@ img.cert-subtitle:hover,
 }
 
 .service-card {
-  background: var(--bg-card);
+  background: rgba(255, 255, 255, 0.025);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 32px 28px;
@@ -2487,6 +2502,7 @@ img.cert-subtitle:hover,
    FOOTER
 ────────────────────────────────────────────────── */
 footer {
+  background: var(--contact-panel-bg);
   border-top: 1px solid var(--border);
   padding-top: 60px;
 }
@@ -4088,7 +4104,7 @@ footer span {
   }
 }
 
-.instagram-videos {
+.youtube-videos {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -4110,12 +4126,76 @@ footer span {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.instagram-video-el {
+.youtube-player-frame {
+  position: relative;
   width: 100%;
-  max-height: 520px;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+}
+
+.youtube-player-frame iframe {
+  width: 100%;
+  height: 100%;
   display: block;
   background: #000;
+  border: 0;
+}
+
+.video-card-play-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 32px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  opacity: 0.9;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.video-card-media-btn:hover .video-card-play-overlay,
+.video-card-media-btn:focus-visible .video-card-play-overlay {
+  transform: scale(1.12);
+  opacity: 1;
+}
+
+.contact-chip:hover,
+.service-card:hover,
+.portfolio-card:hover,
+.skill-category-card:hover,
+.skill-row:hover,
+.cv-download-card:hover {
+  background-color: rgba(0, 208, 132, 0.12);
+  border-color: rgba(0, 208, 132, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2), 0 0 20px rgba(0, 208, 132, 0.08);
+}
+
+.contact-chip:hover {
+  background: linear-gradient(145deg, rgba(0, 208, 132, 0.2), rgba(0, 208, 132, 0.08));
+  color: var(--text-primary);
+}
+
+.video-card:hover {
+  background-color: rgba(0, 208, 132, 0.12);
+}
+
+[data-theme="light"] .service-card:hover,
+[data-theme="light"] .portfolio-card:hover,
+[data-theme="light"] .video-card:hover,
+[data-theme="light"] .skill-category-card:hover,
+[data-theme="light"] .skill-row:hover,
+[data-theme="light"] .cv-download-card:hover {
+  background-color: rgba(0, 208, 132, 0.12);
+  border-color: rgba(0, 150, 95, 0.45);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12), 0 0 20px rgba(0, 150, 95, 0.1);
+}
+
+[data-theme="light"] .contact-chip:hover {
+  background: linear-gradient(145deg, rgba(0, 208, 132, 0.2), rgba(0, 208, 132, 0.08));
+  border-color: rgba(0, 150, 95, 0.45);
+  color: var(--text-primary);
 }
 
 .video-progress-row {
@@ -4400,7 +4480,7 @@ footer span {
     padding: 12px;
   }
 
-  .instagram-video-el {
+  .youtube-video-el {
     max-height: 360px;
   }
 
@@ -4718,7 +4798,7 @@ footer span {
   }
 }
 
-/* Custom-controlled YouTube player mount & fullscreen coverage */
+/* YouTube embed sizing */
 .youtube-player-mount,
 .youtube-player-mount iframe {
   width: 100%;
@@ -4746,7 +4826,7 @@ footer span {
   border: 0;
 }
 
-.video-watch-shell .instagram-video-el {
+.video-watch-shell .youtube-video-el {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -4824,7 +4904,7 @@ footer span {
   pointer-events: none;
 }
 
-.video-watch-shell .instagram-video-el {
+.video-watch-shell .youtube-video-el {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -4971,8 +5051,8 @@ footer span {
 
 .video-player-shell:fullscreen .youtube-player-mount,
 .video-player-shell:-webkit-full-screen .youtube-player-mount,
-.video-player-shell:fullscreen .instagram-video-el,
-.video-player-shell:-webkit-full-screen .instagram-video-el {
+.video-player-shell:fullscreen .youtube-video-el,
+.video-player-shell:-webkit-full-screen .youtube-video-el {
   position: absolute;
   inset: 0;
   width: 100%;

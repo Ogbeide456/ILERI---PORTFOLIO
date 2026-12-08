@@ -125,7 +125,7 @@ async function fetchAllYouTubeVideos(apiKey: string): Promise<VideoItem[]> {
     pageToken = typeof res.json?.nextPageToken === 'string' ? res.json.nextPageToken : '';
   } while (pageToken);
 
-  return videos;
+  return videos.sort((left, right) => Date.parse(right.timestamp) - Date.parse(left.timestamp));
 }
 
 export default async function handler(
