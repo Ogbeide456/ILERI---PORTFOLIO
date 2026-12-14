@@ -1,7 +1,51 @@
 {
-  "count": 24,
-  "fetchedAt": "2026-12-01T23:46:36.595Z",
+  "count": 28,
+  "fetchedAt": "2026-12-14T17:19:10Z",
   "videos": [
+    {
+      "id": "1SAaFAQQOfU",
+      "videoId": "1SAaFAQQOfU",
+      "caption": "Reinforcement learning explained #reinforcementlearning #fyp #motivation #shorts #tech #trending #ai",
+      "timestamp": "2026-12-11T08:17:51Z",
+      "videoUrl": "https://www.youtube.com/watch?v=1SAaFAQQOfU",
+      "embedUrl": "https://www.youtube.com/embed/1SAaFAQQOfU",
+      "thumbnailUrl": "https://i.ytimg.com/vi/1SAaFAQQOfU/maxresdefault.jpg",
+      "permalink": "https://www.youtube.com/watch?v=1SAaFAQQOfU",
+      "platform": "youtube"
+    },
+    {
+      "id": "HnEUk6bMifY",
+      "videoId": "HnEUk6bMifY",
+      "caption": "Just imagine this😂😭 #claude #funny #gehgeh #programminghumour #fyp  @claude @GehGehLIVE",
+      "timestamp": "2026-12-10T00:19:53Z",
+      "videoUrl": "https://www.youtube.com/watch?v=HnEUk6bMifY",
+      "embedUrl": "https://www.youtube.com/embed/HnEUk6bMifY",
+      "thumbnailUrl": "https://i.ytimg.com/vi/HnEUk6bMifY/maxresdefault.jpg",
+      "permalink": "https://www.youtube.com/watch?v=HnEUk6bMifY",
+      "platform": "youtube"
+    },
+    {
+      "id": "fpOVX1emWZU",
+      "videoId": "fpOVX1emWZU",
+      "caption": "Vertical scaling vs Horizontal scaling #app #server #verticalscaling #horizontalscaling #tech #fyp",
+      "timestamp": "2026-12-05T22:39:55Z",
+      "videoUrl": "https://www.youtube.com/watch?v=fpOVX1emWZU",
+      "embedUrl": "https://www.youtube.com/embed/fpOVX1emWZU",
+      "thumbnailUrl": "https://i.ytimg.com/vi/fpOVX1emWZU/maxresdefault.jpg",
+      "permalink": "https://www.youtube.com/watch?v=fpOVX1emWZU",
+      "platform": "youtube"
+    },
+    {
+      "id": "qu2f_peodIE",
+      "videoId": "qu2f_peodIE",
+      "caption": "MacBook users be doing the most 😂😭 #macbook #gehgeh #funny #relatable #viral #trending #fyp #tech",
+      "timestamp": "2026-12-05T21:52:34Z",
+      "videoUrl": "https://www.youtube.com/watch?v=qu2f_peodIE",
+      "embedUrl": "https://www.youtube.com/embed/qu2f_peodIE",
+      "thumbnailUrl": "https://i.ytimg.com/vi/qu2f_peodIE/maxresdefault.jpg",
+      "permalink": "https://www.youtube.com/watch?v=qu2f_peodIE",
+      "platform": "youtube"
+    },
     {
       "id": "mMvu59XZcaY",
       "videoId": "mMvu59XZcaY",
