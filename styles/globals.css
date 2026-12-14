@@ -710,7 +710,7 @@ nav ul li a:hover::after {
 .hero-image-wrapper {
   position: absolute;
   top: calc(var(--header-offset) + 70px);
-  right: max(6%, calc(50vw - 600px));
+  right: max(2%, calc(50vw - 640px));
   width: min(34vw, 440px);
   display: flex;
   justify-content: center;
@@ -874,7 +874,7 @@ nav ul li a:hover::after {
 .header-text h1 {
   display: grid;
   position: relative;
-  font-size: clamp(10px, 5vw, 50px);
+  font-size: clamp(8px, 4vw, 44px);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -1px;
