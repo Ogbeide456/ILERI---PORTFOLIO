@@ -35,7 +35,7 @@ export default function ProjectPage({
   return (
     <>
       <Head>
-        <title>{project.title} | Ogbeide Samuel Ilerioluwakiye</title>
+        <title>{`${project.title} | Ogbeide Samuel Ilerioluwakiye`}</title>
         <meta name="description" content={project.summary} />
       </Head>
       <RevealObserver />

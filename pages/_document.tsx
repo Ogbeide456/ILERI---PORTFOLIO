@@ -3,7 +3,7 @@ import { Html, Head, Main, NextScript } from 'next/document';
 export default function Document() {
   // Keep the shared document shell minimal; route-specific metadata belongs in next/head.
   return (
-    <Html lang="en" suppressHydrationWarning>
+    <Html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <Head>
         <meta charSet="UTF-8" />
         {/* Apply the saved theme before the page paints to avoid a light/dark theme flash. */}
