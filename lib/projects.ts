@@ -208,24 +208,24 @@ export const projects: Project[] = [
     slug: 'budgetwise-ai',
     title: 'BudgetWise AI',
     description:
-      'A deterministic persona-based budget planner, expense tracker, and AI financial advisor built with Next.js App Router and PostgreSQL.',
+      'A personal finance assistant that helps you plan budgets, track expenses, and get smart, AI-powered financial advice that actually understands your specific money situation.',
     image: '/budgetwise-ai.png',
     summary:
-      'BudgetWise AI is an intelligent financial planning and expense-tracking platform. It automatically generates personalized, persona-tailored budgets (student, 9-to-5 worker, freelancer, custom) whose category allocations sum exactly to total income using the largest-remainder method. It features a four-step onboarding wizard, full transaction tracking with planned vs. actual analytics, safe-to-spend estimations, and an AI financial advisor with structured business planning capabilities.',
+      'BudgetWise AI takes the stress out of managing money by creating custom-fit budgets for your lifestyle. Whether you are a student, juggling a 9-to-5, or running a freelance business, it maps out exactly where your money should go. It even features a financial advisor that helps you navigate questions and plan for future income growth, all while keeping your data private and secure.',
     problem:
-      'Managing personal finances across varied income structures often results in rounding errors, unbalanced budget distributions, and a lack of actionable daily spending guidance. Users need deterministic budget allocations that guarantee exact sum parity, alongside intuitive spending velocity metrics and reliable, tool-driven AI financial advisory without risky arithmetic hallucinations.',
+      'Most budgeting apps feel robotic, generic, or just too complicated. People often struggle to figure out how to split their income fairly, and spreadsheets are usually just a recipe for frustration. BudgetWise AI bridges this gap by offering a personalized, deterministic approach that guarantees your plan adds up, while providing clear, human-like guidance to help you reach your goals.',
     built:
-      'I engineered a full-stack Next.js App Router application with React 19, styled with Tailwind CSS and Radix UI primitives. The backend utilizes Drizzle ORM paired with Neon Serverless Postgres for schema-validated data access, Clerk for multi-tenant authentication and webhook sync, and TanStack React Query for state management. I developed a pure, zero-float deterministic budgeting engine operating strictly in integer minor units with largest-remainder rounding, interactive Recharts visualizations for category breakdown and spending velocity, and integrated Vercel AI SDK with structured Zod tool definitions.',
+      'I built this from the ground up using a modern, performant stack. The frontend is a snappy Next.js app styled with Tailwind, while the backend uses PostgreSQL and Drizzle to keep everything reliable and secure. I designed a custom, math-focused budget engine that ensures every cent is accounted for without rounding errors, paired with the Vercel AI SDK to provide helpful, safe, and structured financial advice.',
     lessons: [
-      'Representing monetary amounts exclusively as minor integer units avoids floating-point inaccuracies and ensures zero-discrepancy budget reconciliation.',
-      'Using the largest-remainder algorithm guarantees that proportional category allocations sum perfectly to total income without rounding loss.',
-      'Separating AI LLM generation from numeric computation by using deterministic server tools prevents arithmetic hallucinations and ensures reliable financial insights.',
-      'Multi-tenant database queries strictly scoped by verified authentication identities prevent cross-user resource leakage and maintain data isolation.',
+      'Precision matters. Using integer math for currency avoids the messy bugs that come with floating-point numbers.',
+      'The largest-remainder method is a lifesaver for splitting budgets perfectly—it keeps the math simple and the allocations exact.',
+      'AI tools are at their best when they do the heavy lifting for advice while letting deterministic code handle the actual math.',
+      'True data isolation isn’t optional. Scoping database access strictly by user identity is the bedrock of a trusted financial app.',
     ],
     tags: [
       'Next.js',
       'React',
-      'JavaScript',
+      'TypeScript',
       'Tailwind CSS',
       'Drizzle ORM',
       'PostgreSQL',
