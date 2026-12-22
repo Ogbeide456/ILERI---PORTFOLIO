@@ -24,10 +24,10 @@ export default function YouTubeVideos() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const apiKey = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
-    const channelId = process.env.NEXT_PUBLIC_YOUTUBE_CHANNEL_ID;
+    const apiKey = process.env.YOUTUBE_API_KEY;
+    const channelHandle = process.env.YOUTUBE_CHANNEL_HANDLE;
 
-    if (!apiKey || !channelId) {
+    if (!apiKey || !channelHandle) {
       setVideos(sampleVideos);
       setLoading(false);
       return;
@@ -36,7 +36,7 @@ export default function YouTubeVideos() {
     async function fetchVideos() {
       try {
         const response = await fetch(
-          `https://www.googleapis.com/youtube/v3/search?key=${apiKey}&channelId=${channelId}&part=snippet,id&order=date&maxResults=6&type=video`
+          `https://www.googleapis.com/youtube/v3/search?key=${apiKey}&forHandle=${channelHandle.replace('@', '')}&part=snippet,id&order=date&maxResults=6&type=video`
         );
         if (!response.ok) {
           throw new Error('Failed to fetch videos from YouTube');
