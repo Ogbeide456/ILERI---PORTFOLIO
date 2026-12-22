@@ -204,39 +204,40 @@ export const projects: Project[] = [
     ],
     link: 'https://budgetizerr.trypallo.com/',
   },
-  {
-    slug: 'budgetwise-ai',
-    title: 'BudgetWise AI',
-    description:
-      'A personal finance assistant that helps you plan budgets, track expenses, and get smart, AI-powered financial advice that actually understands your specific money situation.',
-    image: '/budgetwise-ai.png',
-    summary:
-      'BudgetWise AI takes the stress out of managing money by creating custom-fit budgets for your lifestyle. Whether you are a student, juggling a 9-to-5, or running a freelance business, it maps out exactly where your money should go. It even features a financial advisor that helps you navigate questions and plan for future income growth, all while keeping your data private and secure.',
-    problem:
-      'Most budgeting apps feel robotic, generic, or just too complicated. People often struggle to figure out how to split their income fairly, and spreadsheets are usually just a recipe for frustration. BudgetWise AI bridges this gap by offering a personalized, deterministic approach that guarantees your plan adds up, while providing clear, human-like guidance to help you reach your goals.',
-    built:
-      'I built this from the ground up using a modern, performant stack. The frontend is a snappy Next.js app styled with Tailwind, while the backend uses PostgreSQL and Drizzle to keep everything reliable and secure. I designed a custom, math-focused budget engine that ensures every cent is accounted for without rounding errors, paired with the Vercel AI SDK to provide helpful, safe, and structured financial advice.',
-    lessons: [
-      'Precision matters. Using integer math for currency avoids the messy bugs that come with floating-point numbers.',
-      'The largest-remainder method is a lifesaver for splitting budgets perfectly—it keeps the math simple and the allocations exact.',
-      'AI tools are at their best when they do the heavy lifting for advice while letting deterministic code handle the actual math.',
-      'True data isolation isn’t optional. Scoping database access strictly by user identity is the bedrock of a trusted financial app.',
-    ],
-    tags: [
-      'Next.js',
-      'React',
-      'TypeScript',
-      'Tailwind CSS',
-      'Drizzle ORM',
-      'PostgreSQL',
-      'Clerk',
-      'Zod',
-      'TanStack Query',
-      'Recharts',
-      'Vercel AI SDK',
-      'Vitest',
-    ],
-    link: 'http://localhost:3000',
-    sourceCode: 'https://github.com/Ogbeide456/BUDGET-PLANNER',
-  },
+  // BudgetWise AI - Hidden from portfolio for now (code retained)
+  // {
+  //   slug: ‘budgetwise-ai’,
+  //   title: ‘BudgetWise AI’,
+  //   description:
+  //     ‘A personal finance assistant that helps you plan budgets, track expenses, and get smart, AI-powered financial advice that actually understands your specific money situation.’,
+  //   image: ‘/budgetwise-ai.png’,
+  //   summary:
+  //     ‘BudgetWise AI takes the stress out of managing money by creating custom-fit budgets for your lifestyle. Whether you are a student, juggling a 9-to-5, or running a freelance business, it maps out exactly where your money should go. It even features a financial advisor that helps you navigate questions and plan for future income growth, all while keeping your data private and secure.’,
+  //   problem:
+  //     ‘Most budgeting apps feel robotic, generic, or just too complicated. People often struggle to figure out how to split their income fairly, and spreadsheets are usually just a recipe for frustration. BudgetWise AI bridges this gap by offering a personalized, deterministic approach that guarantees your plan adds up, while providing clear, human-like guidance to help you reach your goals.’,
+  //   built:
+  //     ‘I built this from the ground up using a modern, performant stack. The frontend is a snappy Next.js app styled with Tailwind, while the backend uses PostgreSQL and Drizzle to keep everything reliable and secure. I designed a custom, math-focused budget engine that ensures every cent is accounted for without rounding errors, paired with the Vercel AI SDK to provide helpful, safe, and structured financial advice.’,
+  //   lessons: [
+  //     ‘Precision matters. Using integer math for currency avoids the messy bugs that come with floating-point numbers.’,
+  //     ‘The largest-remainder method is a lifesaver for splitting budgets perfectly—it keeps the math simple and the allocations exact.’,
+  //     ‘AI tools are at their best when they do the heavy lifting for advice while letting deterministic code handle the actual math.’,
+  //     ‘True data isolation isn’t optional. Scoping database access strictly by user identity is the bedrock of a trusted financial app.’,
+  //   ],
+  //   tags: [
+  //     ‘Next.js’,
+  //     ‘React’,
+  //     ‘TypeScript’,
+  //     ‘Tailwind CSS’,
+  //     ‘Drizzle ORM’,
+  //     ‘PostgreSQL’,
+  //     ‘Clerk’,
+  //     ‘Zod’,
+  //     ‘TanStack Query’,
+  //     ‘Recharts’,
+  //     ‘Vercel AI SDK’,
+  //     ‘Vitest’,
+  //   ],
+  //   link: ‘http://localhost:3000’,
+  //   sourceCode: ‘https://github.com/Ogbeide456/BUDGET-PLANNER’,
+  // },
 ];
