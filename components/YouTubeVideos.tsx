@@ -3,18 +3,30 @@ import { useEffect, useState } from 'react';
 
 type Video = {
   id: string;
-  title: string;
-  description: string;
-  thumbnail: string;
+  videoId?: string;
+  caption: string;
+  timestamp: string;
+  videoUrl: string;
+  embedUrl?: string;
+  thumbnailUrl?: string;
+  permalink?: string;
+  platform?: 'youtube' | 'file';
 };
 
-// Fallback sample videos shown when no API key is provided
+// Fallback sample videos shown when API is unavailable
 const sampleVideos: Video[] = [
   {
     id: 'dQw4w9WgXcQ',
+    videoId: 'dQw4w9WgXcQ',
     title: 'Featured Video 1',
+    caption: 'Explore my YouTube content, tech tutorials, and project walkthroughs.',
     description: 'Explore my YouTube content, tech tutorials, and project walkthroughs.',
-    thumbnail: 'https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg',
+    timestamp: '',
+    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    embedUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+    thumbnailUrl: 'https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg',
+    permalink: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    platform: 'youtube',
   },
 ];
 
@@ -24,31 +36,19 @@ export default function YouTubeVideos() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const apiKey = process.env.YOUTUBE_API_KEY;
-    const channelHandle = process.env.YOUTUBE_CHANNEL_HANDLE;
-
-    if (!apiKey || !channelHandle) {
-      setVideos(sampleVideos);
-      setLoading(false);
-      return;
-    }
-
     async function fetchVideos() {
       try {
-        const response = await fetch(
-          `https://www.googleapis.com/youtube/v3/search?key=${apiKey}&forHandle=${channelHandle.replace('@', '')}&part=snippet,id&order=date&maxResults=6&type=video`
-        );
+        const response = await fetch('/api/youtube-videos');
         if (!response.ok) {
-          throw new Error('Failed to fetch videos from YouTube');
+          throw new Error('Failed to fetch videos from API');
         }
         const data = await response.json();
-        const items = data.items.map((item: any) => ({
-          id: item.id.videoId,
-          title: item.snippet.title,
-          description: item.snippet.description,
-          thumbnail: item.snippet.thumbnails.medium.url,
-        }));
-        setVideos(items);
+        if (data.videos && data.videos.length > 0) {
+          setVideos(data.videos);
+        } else {
+          setVideos(sampleVideos);
+          if (data.error) setError(data.error);
+        }
       } catch (err: any) {
         setError(err.message || 'An error occurred fetching YouTube videos');
         setVideos(sampleVideos);
@@ -72,14 +72,14 @@ export default function YouTubeVideos() {
           <div key={video.id} className="video-card">
             <div className="video-embed">
               <iframe
-                src={`https://www.youtube.com/embed/${video.id}`}
-                title={video.title}
+                src={video.embedUrl || `https://www.youtube.com/embed/${video.videoId || video.id}`}
+                title={video.caption || video.title || 'YouTube Video'}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
             </div>
-            <h4 className="video-title">{video.title}</h4>
-            <p className="video-desc">{video.description}</p>
+            <h4 className="video-title">{video.caption || video.title || 'Untitled'}</h4>
+            <p className="video-desc">{video.caption || video.description || ''}</p>
           </div>
         ))}
       </div>
