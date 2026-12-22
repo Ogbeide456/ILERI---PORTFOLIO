@@ -19,8 +19,7 @@
   --text-muted: #4a5568;
   --border: rgba(255, 255, 255, 0.08);
   --nav-height: 70px;
-  --marquee-height: 38px;
-  --header-offset: calc(var(--nav-height) + var(--marquee-height));
+  --header-offset: var(--nav-height);
   --bg-primary2: #a5a9b1;
   --bg-primary3: #f0f2f5;
   --bg-secondary2: #d8e2ef;
@@ -564,7 +563,7 @@ body {
 ────────────────────────────────────────────────── */
 .navbar {
   position: fixed;
-  top: var(--marquee-height);
+  top: 0;
   width: 100%;
   height: var(--nav-height);
   z-index: 1000;
@@ -4095,8 +4094,7 @@ footer span {
 /* ── Responsive adjustments ── */
 @media (max-width: 768px) {
   :root {
-    --marquee-height: 36px;
-    --header-offset: calc(var(--nav-height) + 36px);
+    --header-offset: var(--nav-height);
   }
   .marquee-item {
     font-size: 12px;
@@ -4111,8 +4109,7 @@ footer span {
 
 @media (max-width: 480px) {
   :root {
-    --marquee-height: 34px;
-    --header-offset: calc(var(--nav-height) + 34px);
+    --header-offset: var(--nav-height);
   }
   .marquee-item {
     font-size: 11px;
